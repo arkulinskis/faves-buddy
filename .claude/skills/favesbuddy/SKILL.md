@@ -99,6 +99,7 @@ lists, list_items, members, prefs (settings: drops, shots_seen, ai_sort, `top_fa
 
 ## Recipes
 
+- **Gate a new paid feature ($34 lifetime, 2026-11-27):** client handler starts with `if not lifetime.gate("<feature>"): return` (`from ... import lifetime`); the server function checks `Lifetime.unlocked(user)` and returns `C.fail(Lifetime.LOCKED_MESSAGE)`; list it in `server_code/lifetime_config.py` PAID. Gate off (no `stripe_secret_key`) = everything free. Shared files (Lifetime.py, lifetime.py, Dialogs/Lifetime*) come from APP_MAKER/template-forms via tools/lifetime_rollout.py.
 - **New page:** Pages/X + router PAGES/_form, phone.js list, a11y.js list, a journey in flow.js.
 - **Improve sorting:** Taxonomy.py / Classify.py; `python -I tools/research/heldout.py`; server tests. Admin → Sorting
   lists the corrections people make.

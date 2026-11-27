@@ -6,7 +6,7 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import ToolsTemplate
-from ... import fb, router, state
+from ... import fb, lifetime, router, state
 
 SECS = ["extension", "phone", "import", "export", "links", "ai", "events", "home", "learned", "samples"]
 TM_KEY = "favesbuddy.tm"
@@ -262,6 +262,9 @@ class Tools(ToolsTemplate):
     @handle("aisort_box", "change")
     def aisort_box_change(self, **event_args):
         on = bool(self.aisort_box.checked)
+        if on and not lifetime.gate("AI sorting"):
+            self.aisort_box.checked = False
+            return
         if state.call("set_prefs", None, {"ai_sort": on}):
             fb.ai_sort()["on"] = on
             state.toast("AI second opinion on. Your inbox will show its suggestions." if on else "AI second opinion off.", "ok")

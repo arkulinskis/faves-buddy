@@ -4,7 +4,7 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import AddTemplate
-from ... import fb, router, state
+from ... import fb, lifetime, router, state
 
 TABS = ["link", "place", "photo", "note"]
 
@@ -47,7 +47,7 @@ class Add(AddTemplate):
         self.ocr_box.checked = bool(state.store_get("add.ocr", True))
         has_key = bool(window.FB.ai.has())
         self.ai_box.visible, self.ai_nudge.visible = has_key, not has_key
-        self.ai_box.checked = has_key and bool(state.store_get("add.ai", False))
+        self.ai_box.checked = has_key and bool(state.store_get("add.ai", False)) and lifetime.unlocked()
         window.FB.dropZone(self.dom_nodes["drop"], anvil.js.report_exceptions(self._files))
         self.dom_nodes["files"].addEventListener("change", anvil.js.report_exceptions(self._picked))
         self.kind_note.classes["on"] = True
@@ -215,6 +215,9 @@ class Add(AddTemplate):
 
     @handle("ai_box", "change")
     def ai_box_change(self, **event_args):
+        if self.ai_box.checked and not lifetime.gate("AI picture descriptions"):
+            self.ai_box.checked = False
+            return
         state.store_set("add.ai", bool(self.ai_box.checked))
 
     def _picked(self, event):

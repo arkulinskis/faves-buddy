@@ -3,7 +3,7 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import InboxTemplate
-from ... import fb, state
+from ... import fb, lifetime, state
 
 
 class Inbox(InboxTemplate):
@@ -96,7 +96,7 @@ class Inbox(InboxTemplate):
 
     def _ask_ai(self):
         a = fb.ai_sort()
-        if not self.alive or not (a.get("available") and a.get("on")) or self.pending:
+        if not self.alive or not (a.get("available") and a.get("on")) or self.pending or not lifetime.unlocked():
             return
         unsure = [f for f in self.items if f.get("enriched") and not f.get("confirmed") and (f.get("conf") or 0) < 0.55
                   and not (f.get("meta") or {}).get("ai_sort")]

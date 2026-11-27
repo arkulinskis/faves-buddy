@@ -25,6 +25,7 @@ from anvil.tables import app_tables
 
 from . import common as C
 from . import Store
+from . import Lifetime
 from . import Taxonomy as T
 
 SECRET = "anthropic_api_key"
@@ -180,6 +181,8 @@ def ai_second_opinion(fave_ids=None):
         return C.fail("AI sorting isn't switched on in this app yet.")
     if not opted_in(me):
         return C.fail("Turn on the AI second opinion in Tools → AI first.")
+    if not Lifetime.unlocked(me):  # lifetime access (2026-11-27); always unlocked while the gate is off
+        return C.fail(Lifetime.LOCKED_MESSAGE)
     c = config()
     p = Store.prefs_for(me)
     if _count_today(p) >= c["daily"]:

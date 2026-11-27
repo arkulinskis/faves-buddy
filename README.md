@@ -110,6 +110,15 @@ and French (title 1.4, text 0.6, "strong" words ×2.2, capped at 6), and a date 
 title words. Confidence = top / (top + second + 2). Research on 2026-10-31: 35/35 real pages read live, 34/35 from URL
 + title alone, 28/28 held-out notes, screenshot text and places (`tools/research/`).
 
+## Lifetime access ($34)
+
+A one-time $34 payment unlocks the paid features for good (branch `lifetime-34`, not deployed yet). The gate is **off until the App Secret `stripe_secret_key` is set**: until then everything is free and no prices or locks show. Setup: `APP_MAKER/money/lifetime/STRIPE_SETUP.md`. Sales: Admin -> Overview -> Lifetime sales. Buyers: Profile -> Lifetime access.
+
+- **Free:** saving, sorting, lists, the map; the Chrome extension, phone sharing, imports; on-device text reading in pictures; faves already sync across devices for every signed-in person, so sync is not gated.
+- **Lifetime:** AI sorting, the second opinion (server: AISort.ai_second_opinion; pages: Tools.aisort_box_change, Inbox._ask_ai); AI picture descriptions with your own key (Pages/Add.ai_box_change; runs in the browser, so page-side only).
+
+Code: `server_code/Lifetime.py`, `client_code/lifetime.py`, `Dialogs/LifetimeOffer`, `Dialogs/LifetimeSales` (shared, from APP_MAKER/template-forms: do not edit here), `server_code/lifetime_config.py` (this app's free/paid lists and caps), tables `lifetime_purchases` + `app_settings`.
+
 ## Setting it up in Anvil (once)
 
 1. In the Anvil editor: **Create app → Clone from GitHub**, and paste `https://github.com/arkulinskis/faves-buddy`.
