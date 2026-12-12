@@ -67,7 +67,8 @@ def _key():
         import anvil.secrets
         k = anvil.secrets.get_secret(SECRET)
         return k.strip() if isinstance(k, str) and k.strip() else None
-    except Exception:
+    except Exception as e:
+        print("AI key secret unavailable: %r" % (e,))
         return None
 
 

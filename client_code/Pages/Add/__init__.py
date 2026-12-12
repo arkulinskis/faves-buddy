@@ -77,7 +77,9 @@ class Add(AddTemplate):
 
     def _other_lists(self, fave):
         if len(self.chosen) > 1:
-            state.call_quiet("update_fave", fave["id"], {"lists": self.chosen})
+            r = state.call_quiet("update_fave", fave["id"], {"lists": self.chosen})
+            if not r or not r.get("ok"):
+                state.toast((r or {}).get("error") or "Saved, but it couldn't be added to your other lists.", "error")
 
     # ---- link
     @handle("url_box", "pressed_enter")

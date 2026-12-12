@@ -581,20 +581,26 @@ class Tidy(TidyTemplate):
         r = state.call_quiet("shot_save", f)
         if not r or not r.get("ok"):
             state.toast((r or {}).get("error") or "Couldn't save that one.", "error")
-            return
+            return False
         self._show(e, fave=r["fave"], saved_before=not r.get("created"), status="later" if (later or cat == "other") else "kept")
         self._summary()
+        return True
 
     @handle("keep_all_button", "click")
     def keep_all_button_click(self, **event_args):
         ready = [x for x in self.list if x["status"] == "ready"]
         self.keep_all_button.enabled = False
+        kept = 0
         try:
             for x in ready:
-                self._keep(x, False)
+                if self._keep(x, False):
+                    kept += 1
         finally:
             self.keep_all_button.enabled = True
-        state.toast(state.plural(len(ready), "screenshot") + " kept.", "ok")
+        if kept < len(ready):
+            state.toast("%s kept, %d couldn't be saved." % (state.plural(kept, "screenshot"), len(ready) - kept), "error")
+        else:
+            state.toast(state.plural(kept, "screenshot") + " kept.", "ok")
 
     @handle("show_hidden_button", "click")
     def show_hidden_button_click(self, **event_args):
