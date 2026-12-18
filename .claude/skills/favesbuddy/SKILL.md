@@ -15,7 +15,7 @@ spot). Optional bring-your-own-key AI describes pictures; text in pictures is re
 
 **Where it lives:**
 - Folder `C:\Users\arkvi\Documents\CLAUDE\faves-buddy-forms\` = the git clone of **github.com/arkulinskis/faves-buddy**.
-  "git" layout: the folder *is* the Anvil app; Anvil pulls master, pushing is the deploy. Live: https://faves-buddy.anvil.app.
+  "git" layout: the folder *is* the Anvil app; Anvil pulls master, pushing is the deploy. Live: https://favesbuddy.arkvital.com.
   Rebuilt as native Forms on Nov 4 2026 and merged on Nov 5; the old JavaScript folder `faves-buddy` is retired
   (RETIRED.md; its deploy.py refuses to run).
 - Made the template-forms way (`APP_MAKER\template-forms`); Anvil's agent skills: `APP_MAKER\vendor\anvil-agent-references`.

@@ -58,7 +58,7 @@ SEO = {
    "Yes, a Chrome extension saves the current tab or a whole window."
   ]
  ],
- "site": "https://faves-buddy.anvil.app",
+ "site": "https://favesbuddy.arkvital.com",
  "updated": "2026-11-16",
  "icon": "icon-512.png",
  "colors": {

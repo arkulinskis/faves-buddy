@@ -583,9 +583,9 @@ metadata:
 name: Faves Buddy
 native_deps:
   head_html: |
-    <script src="_/theme/legal-kit.js?v=ee57a9182f"></script>
+    <script src="_/theme/legal-kit.js?v=b53ab41ec7"></script>
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/favesbuddy.json and run seo.py, not here) -->
-    <link rel="canonical" href="https://faves-buddy.anvil.app/">
+    <link rel="canonical" href="https://favesbuddy.arkvital.com/">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <meta name="keywords" content="save open tabs, bookmark manager, save Google Maps pins, screenshot organizer, read later app, tab manager Chrome extension, personal collection app, places to visit list, Pocket alternative">
     <meta name="author" content="Arkvital">
@@ -594,16 +594,16 @@ native_deps:
     <meta property="og:title" content="Faves Buddy: save tabs, map pins and screenshots, sorted">
     <meta property="og:description" content="Tame your open tabs, map pins, screenshots and ideas. Faves Buddy sorts them for you without AI, shows what&#x27;s near you and finds more you will love.">
     <meta property="og:locale" content="en_CA">
-    <meta property="og:url" content="https://faves-buddy.anvil.app/">
-    <meta property="og:image" content="https://faves-buddy.anvil.app/_/theme/og-image.png">
+    <meta property="og:url" content="https://favesbuddy.arkvital.com/">
+    <meta property="og:image" content="https://favesbuddy.arkvital.com/_/theme/og-image.png">
     <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Faves Buddy: Your open tabs, map pins, screenshots and ideas, sorted for you">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Faves Buddy: save tabs, map pins and screenshots, sorted">
     <meta name="twitter:description" content="Tame your open tabs, map pins, screenshots and ideas. Faves Buddy sorts them for you without AI, shows what&#x27;s near you and finds more you will love.">
-    <meta name="twitter:image" content="https://faves-buddy.anvil.app/_/theme/og-image.png">
-    <link rel="alternate" type="text/plain" title="Faves Buddy for AI assistants" href="https://faves-buddy.anvil.app/llms.txt">
-    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Service", "@id": "https://faves-buddy.anvil.app/#app", "name": "Faves Buddy", "url": "https://faves-buddy.anvil.app/", "description": "Tame your open tabs, map pins, screenshots and ideas. Faves Buddy sorts them for you without AI, shows what's near you and finds more you will love.", "image": "https://faves-buddy.anvil.app/_/theme/og-image.png", "serviceType": "Your open tabs, map pins, screenshots and ideas, sorted for you", "provider": {"@id": "https://arkvital.com/#org"}, "areaServed": "Worldwide", "availableChannel": {"@type": "ServiceChannel", "serviceUrl": "https://faves-buddy.anvil.app/", "name": "Web browser", "availableLanguage": "en"}, "audience": {"@type": "Audience", "audienceType": "People with too many open tabs, saved places and screenshots"}}, {"@type": "WebSite", "@id": "https://faves-buddy.anvil.app/#site", "url": "https://faves-buddy.anvil.app/", "name": "Faves Buddy", "publisher": {"@id": "https://arkvital.com/#org"}}, {"@type": "Organization", "@id": "https://arkvital.com/#org", "name": "Arkvital", "url": "https://arkvital.com", "email": "arkvital@outlook.com", "address": {"@type": "PostalAddress", "addressLocality": "Montreal", "addressRegion": "QC", "addressCountry": "CA"}}]}</script>
+    <meta name="twitter:image" content="https://favesbuddy.arkvital.com/_/theme/og-image.png">
+    <link rel="alternate" type="text/plain" title="Faves Buddy for AI assistants" href="https://favesbuddy.arkvital.com/llms.txt">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Service", "@id": "https://favesbuddy.arkvital.com/#app", "name": "Faves Buddy", "url": "https://favesbuddy.arkvital.com/", "description": "Tame your open tabs, map pins, screenshots and ideas. Faves Buddy sorts them for you without AI, shows what's near you and finds more you will love.", "image": "https://favesbuddy.arkvital.com/_/theme/og-image.png", "serviceType": "Your open tabs, map pins, screenshots and ideas, sorted for you", "provider": {"@id": "https://arkvital.com/#org"}, "areaServed": "Worldwide", "availableChannel": {"@type": "ServiceChannel", "serviceUrl": "https://favesbuddy.arkvital.com/", "name": "Web browser", "availableLanguage": "en"}, "audience": {"@type": "Audience", "audienceType": "People with too many open tabs, saved places and screenshots"}}, {"@type": "WebSite", "@id": "https://favesbuddy.arkvital.com/#site", "url": "https://favesbuddy.arkvital.com/", "name": "Faves Buddy", "publisher": {"@id": "https://arkvital.com/#org"}}, {"@type": "Organization", "@id": "https://arkvital.com/#org", "name": "Arkvital", "url": "https://arkvital.com", "email": "arkvital@outlook.com", "address": {"@type": "PostalAddress", "addressLocality": "Montreal", "addressRegion": "QC", "addressCountry": "CA"}}]}</script>
     <noscript><div class="seo-noscript">
     <h1>Faves Buddy: save tabs, map pins and screenshots, sorted</h1>
     <p>Tame your open tabs, map pins, screenshots and ideas. Faves Buddy sorts them for you without AI, shows what&#x27;s near you and finds more you will love.</p>
@@ -612,7 +612,7 @@ native_deps:
     <p>Who it's for: People with too many open tabs, saved places and screenshots</p>
     <h2>What it does</h2><ul><li>Save tabs, whole windows, Maps pins, screenshots, notes and ideas</li><li>Automatic sorting without AI that learns how you file</li><li>A map of your places with open now</li><li>Discover: more of what you love, from open data</li><li>Shareable lists</li><li>A Chrome extension</li></ul>
     <h2>Questions</h2><h3>Does it use AI to sort?</h3><p>No. Rules plus a small learner that picks up how you file things.</p><h3>Can I share a list?</h3><p>Yes, with a link or with people. Shared lists open without an account.</p><h3>Is there a browser extension?</h3><p>Yes, a Chrome extension saves the current tab or a whole window.</p>
-    <p><a href="https://faves-buddy.anvil.app/about">About Faves Buddy</a> &middot; <a href="https://faves-buddy.anvil.app/llms.txt">Faves Buddy for AI assistants</a> &middot; Made by <a href="https://arkvital.com">Arkvital</a>, Montreal, Canada. Faves Buddy needs JavaScript in your browser.</p>
+    <p><a href="https://favesbuddy.arkvital.com/about">About Faves Buddy</a> &middot; <a href="https://favesbuddy.arkvital.com/llms.txt">Faves Buddy for AI assistants</a> &middot; Made by <a href="https://arkvital.com">Arkvital</a>, Montreal, Canada. Faves Buddy needs JavaScript in your browser.</p>
     </div></noscript>
     <!-- seo:end -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

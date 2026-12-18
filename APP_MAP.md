@@ -6,7 +6,7 @@
 around them with an offset instead of whole files.
 
 **What it is:** Tame your open tabs, map pins, screenshots and ideas. Faves Buddy sorts them for you without AI, shows what's near you and finds more you will love.
-**Live:** https://faves-buddy.anvil.app · **Repo:** github.com/arkulinskis/faves-buddy · **Layout:** native Anvil Forms · **Deploy:** master
+**Live:** https://favesbuddy.arkvital.com · **Repo:** github.com/arkulinskis/faves-buddy · **Layout:** native Anvil Forms · **Deploy:** master
 **Guide** (workflow, design rules, product knowledge): `.claude/skills/favesbuddy/SKILL.md`
 
 ## How to change it
