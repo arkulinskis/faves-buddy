@@ -46,3 +46,7 @@ label.chk input { width: auto; box-shadow: none; }
 details summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 .sets { display: grid; gap: 6px; margin-top: 8px; }
 .sets button { justify-content: space-between; font-weight: 500; }
+
+.set { display: flex; gap: 6px; align-items: center; padding: 4px 0; }
+.set span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sets .set button { width: auto; flex: none; }

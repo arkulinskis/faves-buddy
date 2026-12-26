@@ -150,7 +150,7 @@ def _do(me, action, d):
         row.update(status="kept", updated=C.now())
         return {"ok": True, "fave": _short(row)}
     if action == "tabsets":
-        out = [{"id": t.get_id(), "name": t["name"], "count": t["count"] or 0, "created": C.iso(t["created"])}
+        out = [{"id": t.get_id(), "name": t["name"], "count": t["count"] or 0, "created": C.iso(t["created"]), "recent": any(x.get("last") for x in t["tabs"] or [])}
                for t in app_tables.tabsets.search(tables.order_by("created", ascending=False), owner=me)]
         return {"ok": True, "tabsets": out[:30]}
     if action == "tabset_urls":
@@ -159,7 +159,8 @@ def _do(me, action, d):
             return {"ok": False, "error": "That tab set isn't there any more."}
         if ts["tabs"]:
             urls = [t["u"] for t in ts["tabs"] if t.get("u")]
-            return {"ok": True, "urls": urls if d.get("all") else urls[:MAX_TABS], "windows": [t.get("w") or 0 for t in ts["tabs"] if t.get("u")]}
+            return {"ok": True, "urls": urls if d.get("all") else urls[:MAX_TABS], "windows": [t.get("w") or 0 for t in ts["tabs"] if t.get("u")],
+                    "last": [t.get("last") or 0 for t in ts["tabs"] if t.get("u")]}
         return {"ok": True, "urls": [r["url"] for r in app_tables.faves.search(tabset=ts) if r["url"]][:MAX_TABS]}
     if action == "drop_links":
         # Tabs open on another device (the popup's "Tabs on your other devices"): parked for the app's tab sorter,
