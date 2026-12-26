@@ -162,7 +162,7 @@ def _snap(r):
     return {k: _plain(r[k]) for k in FIELDS}
 
 
-@tables.in_transaction
+@C.in_tx
 def _merge(me, keep_id, rest_ids):
     """Merge one group. Every row is read and checked again inside the transaction."""
     keep = C.row_by_id(app_tables.faves, keep_id)
@@ -264,7 +264,7 @@ def undo_merge(merge_ids):
     return C.ok(back=n) if n else C.fail("That merge was already undone.")
 
 
-@tables.in_transaction
+@C.in_tx
 def _undo(me, merge_id):
     m = C.row_by_id(app_tables.merges, merge_id)
     if m is None or m["owner"] != me:

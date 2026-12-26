@@ -24,7 +24,11 @@
     const sb = await until(() => $$('.anvil-role-ic-sparkle button').find((b) => /sample/i.test(b.textContent)), 'samples button', 30000);
     sb.click();
     await until(() => window.UI_READY && $$('.fb-card').length > 3, 'samples', 60000);
-    window.SEED = { home: '#home' };
+    window.UI_READY = false; location.hash = '#lists';
+    const tile = await until(() => window.UI_READY && $$('a.ls-tile').find((a) => /crawl/.test(a.textContent)), 'a list');
+    window.SEED = { home: '#home', list: tile.getAttribute('href'), pack: '#pack/cat/read', decide: '#decide' };
+    window.UI_READY = false; location.hash = '#home'; await until(() => window.UI_READY && $$('a.fb-card-link').length, 'home');
+    window.SEED.fave = $$('a.fb-card-link').map((a) => a.getAttribute('href')).find((h) => /^#fave/.test(h || ''));
     return window.SEED;
   } catch (e) {
     return { error: String(e && e.message || e) };

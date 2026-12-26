@@ -234,8 +234,21 @@ def Transaction(relaxed=False):
 def in_transaction(f=None, relaxed=False):
     """@in_transaction and @in_transaction(relaxed=True)."""
     if f is None:
-        return lambda g: g
-    return f
+        return lambda g: in_transaction(g)
+
+    def run(*a, **k):
+        global _in_tx
+        if _in_tx:  # as the real thing does
+            raise TableError("You already have a transaction open here")
+        _in_tx = True
+        try:
+            return f(*a, **k)
+        finally:
+            _in_tx = False
+    return run
+
+
+_in_tx = False
 
 
 batch_update = _Tx()

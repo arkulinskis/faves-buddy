@@ -70,10 +70,30 @@
     await click(/Load sample faves/);
     await until(() => window.UI_READY && $$('.fb-card').length > 10, 'samples', 60000);
     ok(!/·\s*·/.test($$('.fb-meta').map((m) => m.textContent).join('|')), 'home: cards with samples, clean meta lines');
-    type($('input.anvil-role-hm-quick-box'), 'idea: a picnic in the rain');
-    await click('Save', $('.hm-quick'));
-    await until(() => /in your inbox as/i.test(document.body.textContent), 'quick add toast');
-    ok(true, 'home: quick add files an idea in the inbox');
+    const ask = () => $('input.anvil-role-nd-fb-ask-box');
+    ok(vis($('.nd-fb-next')) && /waiting in your inbox/.test($('.nd-fb-next').textContent), 'home: one card says what to do first');
+    const t1 = $('.nd-fb-next h2').textContent;
+    await click('Something else');
+    ok($('.nd-fb-next h2').textContent !== t1, 'home: Something else shows the next thing');
+    type(ask(), 'picnic in the rain');
+    await until(() => btn('Save it as a note'), 'no match offers a note');
+    ok(!vis($('.nd-fb-next')), 'home: the card steps aside while searching');
+    type(ask(), 'idea: a picnic in the rain');
+    await sleep(1200);
+    await click('Save it as a note');
+    await until(() => /to your inbox as/i.test(document.body.textContent), 'quick add toast');
+    ok(ask().value === '', 'home: what you typed becomes an idea in the inbox');
+    type(ask(), 'https://en.wikipedia.org/wiki/Cat');
+    const why = await until(() => $$('.nd-fb-paste input').find(vis), 'the reason line for a link');
+    type(why, 'zebra reason for the flow test');
+    await click('Save this link');
+    await until(() => !vis($('.nd-fb-paste')) && ask().value === '', 'link saved', 30000);
+    await sleep(800);
+    type(ask(), 'zebra reason');
+    await until(() => /1 match/.test($('.nd-fb-line').textContent) && /zebra reason for the flow test/.test($('.anvil-role-fb-grid').textContent), 'found by its reason');
+    ok(true, 'home: a pasted link is saved with a reason, shown on the card and found by it');
+    type(ask(), '');
+    await until(() => $$('.anvil-role-fb-grid .fb-card').length > 5, 'all again');
 
     // ---- inbox: keys, keep
     await page('#inbox', () => $$('.ib-item').length > 0, 'inbox');
@@ -84,6 +104,15 @@
     $$('.ib-item')[0].querySelector('.anvil-role-ic-check button').click();
     await until(() => $$('.ib-item').length === n0 - 1, 'kept one', 20000);
     ok(true, 'inbox: Keep removes the item');
+
+    // ---- choose ten + source list
+    await page('#pack/cat/read', () => $$('.nd-fb-source').length > 0, 'source list');
+    ok(/References/.test(document.body.textContent) && /Missing: /.test($('.anvil-role-nd-fb-sources').textContent), 'source list: APA entries, missing parts marked');
+    await click('MLA 9');
+    await until(() => /Works Cited/.test($('.nd-fb-pack-h').textContent), 'MLA');
+    ok(true, 'source list: switches to MLA');
+    await page('#decide', () => /Which pile|None of yours/.test(document.body.textContent), 'choose ten');
+    ok(true, 'choose ten: asks which pile');
 
     // ---- a fave: status, tag, share
     await page('#home', () => $$('.fb-card').length > 3, 'home again');
@@ -115,6 +144,29 @@
     await click('Create list', dialog());
     await until(() => /^#list\//.test(location.hash) && window.UI_READY && /Flow list/.test(document.body.textContent), 'list page', 30000);
     ok(true, 'lists: a new list opens its page');
+
+    // ---- a trip list: the owner opens it, a friend adds, the owner says yes
+    const listHash = location.hash;
+    await click('Share');
+    const tripTick = await until(() => dialog() && $$('.sh-block', dialog())[1] && $('input[type=checkbox]', $$('.sh-block', dialog())[1]), 'friends can add');
+    tripTick.click();
+    const tripLink = await until(() => $$('input', dialog()).map((i) => i.value).find((v) => v.includes('#trip/')), 'trip link', 20000);
+    await click('Done', dialog());
+    const tripHash = '#trip/' + tripLink.split('#trip/')[1];
+    await page(tripHash, () => vis($('.nd-fb-tripadd')), 'trip page');
+    await click('A link');
+    const tf = () => $$('.nd-fb-tripadd input').filter(vis);
+    type(tf()[0], 'https://en.wikipedia.org/wiki/Quebec_City'); type(tf()[1], 'Walk the old town'); type(tf()[2], 'Best at sunset'); type(tf()[3], 'sam@example.com');
+    await click('Add it');
+    await until(() => /first name, please/i.test($('.nd-fb-tripadd').textContent), 'an email is not a first name');
+    type(tf()[3], 'Robin');
+    await click('Add it');
+    await until(() => /Waiting for a yes/.test(document.body.textContent), 'waiting');
+    ok(true, 'trip list: a friend adds a link with a first name only');
+    await page(listHash, () => btn('Yes, add it'), 'the list with the suggestion');
+    await click('Yes, add it');
+    await until(() => !vis($('.nd-fb-waiting')) && /added by Robin/.test($('.anvil-role-fb-grid').textContent), 'on the list', 30000);
+    ok(true, 'trip list: the owner says yes and it joins the list');
 
     // ---- map
     await page('#map', () => $$('.mp-row').length > 3, 'map');

@@ -81,7 +81,7 @@ def trip_set(list_id, on, approve=None):
     return _info(lst)
 
 
-@tables.in_transaction
+@C.in_tx
 def _set_trip(lst, on, approve):
     if on:
         upd = {"trip_token": lst["trip_token"] or Store.token(24), "trip_on": True}
@@ -114,7 +114,7 @@ def trip_decide(add_id, answer):
     return r if isinstance(r, dict) else _info(r)
 
 
-@tables.in_transaction
+@C.in_tx
 def _decide(me, add_id, answer):
     t = C.row_by_id(app_tables.trip_adds, add_id)
     if t is None or t["list"] is None or t["list"]["owner"] != me:
@@ -158,7 +158,7 @@ def _take_off(t):
 def trip(token, guest=None):
     """The trip as friends see it: what is on the list, plus their own additions that still wait."""
     DemoData.ensure_loaded()
-    lst = _open(token)
+    lst = DemoData.example_trip() if token == DemoData.DEMO_TRIP else _open(token)
     if lst is None:
         return C.fail(ENDED)
     me = C.me()
@@ -214,7 +214,7 @@ def trip_add(token, guest, name, item):
     return r if not r.get("ok") else dict(trip(token, guest), waits=r["waits"])
 
 
-@tables.in_transaction
+@C.in_tx
 def _add_tx(token, g, name, f):
     lst = _open(token)
     if lst is None:
@@ -246,7 +246,7 @@ def trip_take_back(token, guest, add_id):
     return trip(token, guest)
 
 
-@tables.in_transaction
+@C.in_tx
 def _take_back(lst, g, add_id):
     t = C.row_by_id(app_tables.trip_adds, add_id)
     if g and t is not None and t["list"] == lst and t["guest"] == g and t["status"] in ("waiting", "added"):

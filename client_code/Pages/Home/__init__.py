@@ -47,7 +47,7 @@ class Home(HomeTemplate):
         for box, label in ((self.kind_box, "Kind"), (self.status_box, "Status"), (self.sort_box, "Sort"), (self.reason_box, "Why keep it?"),
                            (self.search_box, "Search your faves, or paste a link to save it")):
             state.set_control_attr(box, "aria-label", label)
-        state.set_control_attr(self.reason_box, "maxlength", "200")
+        state.set_control_attr(self.reason_box, "maxlength", "140")
         state.live(self.total_label)
         if window.innerWidth < 520:
             self.search_box.placeholder = "Search, or paste a link"

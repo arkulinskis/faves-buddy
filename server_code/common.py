@@ -7,12 +7,35 @@ Rules every callable follows:
   - expected problems return C.fail("Message the user can read"); the page shows it
 """
 import datetime as dt
+import functools
 import re
+import threading
 
 import anvil.server
 import anvil.users
 import anvil.tables as tables
 from anvil.tables import app_tables
+
+
+_open = threading.local()
+
+
+def in_tx(fn):
+    """tables.in_transaction that may be used inside another one: Anvil refuses a transaction within a transaction
+    ("You already have a transaction open here"), so an inner call simply joins the open one. A conflict then runs the
+    outermost function again."""
+    whole = tables.in_transaction(fn)
+
+    @functools.wraps(fn)
+    def run(*args, **kwargs):
+        if getattr(_open, "on", False):
+            return fn(*args, **kwargs)
+        _open.on = True
+        try:
+            return whole(*args, **kwargs)
+        finally:
+            _open.on = False
+    return run
 
 
 def now():

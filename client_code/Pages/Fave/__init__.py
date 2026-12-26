@@ -33,7 +33,7 @@ class Fave(FaveTemplate):
         state.set_control_attr(self.tag_box, "maxlength", "30")
         state.set_control_attr(self.note_box, "aria-label", "Note")
         state.set_control_attr(self.reason_box, "aria-label", "Why keep it?")
-        state.set_control_attr(self.reason_box, "maxlength", "200")
+        state.set_control_attr(self.reason_box, "maxlength", "140")
         self.marked_part.visible = False
         state.set_control_attr(self.locate_box, "aria-label", "Search for the place")
         self.picker.add_event_handler("pick", self._cat_picked)

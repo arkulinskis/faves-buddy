@@ -24,6 +24,7 @@ DEMO_USERS = [
     ("Ines Ozola", "ines.demo@example.com"),
 ]
 # Tables that hold demo rows (each has an is_demo column). Children before parents.
+DEMO_TRIP = "demo-trip-quebec-weekend"   # the public example of a list friends can add to (#trip/<this>)
 DEMO_TABLES = ["list_items", "members", "lists", "faves", "tabsets"]
 
 
@@ -177,7 +178,7 @@ def ensure_loaded():
         _first_load()
 
 
-@tables.in_transaction
+@C.in_tx
 def _first_load():
     """Two first visitors at the same moment load the demo once."""
     if state() == "never":
@@ -204,8 +205,36 @@ def load():
     for u in (theo, ines):
         app_tables.members.add_row(list=dates, user=u, email=u["email"], role="editor" if u == theo else "viewer",
                                    invited_by=maya, created=C.now(), is_demo=True)
+    _demo_trip(maya)
     C.set_setting("demo", "loaded")
     return counts()
+
+
+def _demo_trip(maya):
+    lst = app_tables.lists.add_row(owner=maya, name="Long weekend in Québec", emoji="🧳", color="#26a69a", share_token=None, is_public=False,
+                                   description="Three days, four friends, one car. Add what you'd like to do.", trip_token=DEMO_TRIP, trip_on=True,
+                                   trip_approve=True, created=C.now(), updated=C.now(), is_demo=True)
+    for word in ("belv", "québec", "jazz"):
+        f = next((x for x in app_tables.faves.search(owner=maya) if word in (x["title"] or "").lower()
+                  and app_tables.list_items.get(list=lst, fave=x) is None), None)
+        if f is not None:
+            app_tables.list_items.add_row(list=lst, fave=f, added_by=maya, added=C.now(), is_demo=True)
+    return lst
+
+
+@C.in_tx
+def example_trip():
+    """The example trip list: made again where the demo was loaded before trip lists existed. What visitors add to it is
+    only shown to themselves (it waits for a yes that never comes) and goes away after a day."""
+    lst = app_tables.lists.get(trip_token=DEMO_TRIP)
+    if lst is None and state() == "loaded":
+        maya = app_tables.users.get(email=DEMO_USERS[0][1])
+        lst = _demo_trip(maya) if maya is not None else None
+    if lst is not None:
+        for t in app_tables.trip_adds.search(list=lst):
+            if t["created"] < C.now() - dt.timedelta(days=1):
+                t.delete()
+    return lst
 
 
 def share_demo_with(user, role="editor"):
@@ -217,6 +246,9 @@ def share_demo_with(user, role="editor"):
 
 
 def remove(remember=True):
+    for lst in app_tables.lists.search(is_demo=True):
+        for t in app_tables.trip_adds.search(list=lst):
+            t.delete()
     for name in DEMO_TABLES:
         for r in getattr(app_tables, name).search(is_demo=True):
             r.delete()

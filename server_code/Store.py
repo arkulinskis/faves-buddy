@@ -199,7 +199,7 @@ def known_links(owner):
     return out
 
 
-@tables.in_transaction
+@C.in_tx
 def _write_tx(owner, f, source, tabset, model, enrich_now):
     return _write(owner, f, source, tabset, model, None, enrich_now)
 

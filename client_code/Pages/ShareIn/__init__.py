@@ -16,7 +16,7 @@ class ShareIn(ShareInTemplate):
         self.code = args[0] if args else ""
         self.note_part.visible = self.gone_part.visible = False
         state.set_control_attr(self.title_box, "maxlength", "200")
-        state.set_control_attr(self.reason_box, "maxlength", "200")
+        state.set_control_attr(self.reason_box, "maxlength", "140")
         r = anvil.server.call_s("drop_open", self.code)
         if not r.get("ok"):
             self.gone_part.visible = True
