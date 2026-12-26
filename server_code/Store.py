@@ -30,7 +30,7 @@ MAX_PHOTO = 3 * 1024 * 1024
 META_KEYS = ("description", "image", "site_name", "og_type", "schema", "lang", "read_min", "address", "startDate", "endDate",
              "priceRange", "servesCuisine", "recipeYield", "totalTime", "entity", "ocr", "ai", "found", "exif", "final_url",
              "fetch_error", "selection", "favicon", "tags_edited", "fetched", "osm_ref", "suggested_by", "country", "wiki", "ai_sort",
-             "link", "revisited", "reason", "archive", "back", "author", "author_org", "published")
+             "link", "revisited", "reason", "archive", "back", "author", "author_org", "published", "cite_looked")
 
 
 def token(n=24):

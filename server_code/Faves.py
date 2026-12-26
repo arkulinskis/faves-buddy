@@ -303,7 +303,7 @@ def update_fave(fave_id, fields):
     if "back" in f:
         if f["back"] not in ("", None, "sunday", "near"):
             return C.fail("Pick Sunday or nearby.")
-        if f["back"] == "near" and r["lat"] is None:
+        if f["back"] == "near" and f.get("lat", r["lat"]) is None:
             return C.fail("Put it on the map first, then it can come back when you're nearby.")
         m["back"] = f["back"] or ""
         upd["meta"] = m

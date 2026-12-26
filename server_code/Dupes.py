@@ -14,6 +14,7 @@
 import datetime as dt
 import re
 import urllib.parse
+from typing import Any
 
 import anvil.server
 from anvil.tables import app_tables
@@ -231,7 +232,8 @@ def _merge(me, keep_id, rest_ids):
         if r["tabset"] is not None and keep["tabset"] is None:
             keep["tabset"] = r["tabset"]
         r.update(owner=None, status="merged", tabset=None)
-    m = app_tables.merges.add_row(owner=me, keep=keep, gone=rest, created=C.now(),
+    gone: Any = rest
+    m = app_tables.merges.add_row(owner=me, keep=keep, gone=gone, created=C.now(),
                                   before={"was": before, "now": _snap(keep), "copies": copies, "lists": lists_added})
     return {"id": m.get_id(), "n": len(rest)}
 

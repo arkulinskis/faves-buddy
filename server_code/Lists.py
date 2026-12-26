@@ -41,6 +41,8 @@ def _list(lst, me=None, role=None, full=False):
          "owner": C.public_name(lst["owner"]), "role": role, "updated": C.iso(lst["updated"]), "demo": bool(lst["is_demo"])}
     if role == "owner":
         d["token"] = lst["share_token"] if lst["is_public"] else None
+        d["trip"] = bool(lst["trip_token"])
+        d["trip_waiting"] = len(app_tables.trip_adds.search(list=lst, status="waiting")) if lst["trip_token"] else 0
     if full:
         d["items"] = []
         for li in items:
@@ -48,7 +50,8 @@ def _list(lst, me=None, role=None, full=False):
             if f is None:
                 continue
             fd = Store.fave(f, me, lists=[], slim=True)
-            fd["added_by"] = C.public_name(li["added_by"]) if li["added_by"] is not None and li["added_by"] != me else None
+            fd["guest"] = li["guest"]
+            fd["added_by"] = (li["guest"] or C.public_name(li["added_by"])) if li["guest"] or (li["added_by"] is not None and li["added_by"] != me) else None
             fd["can_remove"] = role in ("owner", "editor") or (me is not None and li["added_by"] == me)
             fd["item_id"] = li.get_id()
             d["items"].append(fd)
@@ -129,6 +132,8 @@ def delete_list(list_id):
         li.delete()
     for m in app_tables.members.search(list=lst):
         m.delete()
+    for t in app_tables.trip_adds.search(list=lst):
+        t.delete()
     lst.delete()
     return C.ok()
 

@@ -3,6 +3,8 @@
 
 A fave waits for a revisit when it is kept, was never opened, is at least MIN_AGE_DAYS old and wasn't reviewed in the
 last REVIEW_DAYS. "Keep" stamps meta["revisited"] (no new columns), so it isn't asked about again for REVIEW_DAYS.
+Decide (#decide): two saves side by side from one pile (a category, a list, a tag or everything) until TEN remain.
+Dropped ones are archived, never deleted, and every step can be undone (decide_pool, decide_drop, decide_undo).
 Open marks it opened (opened_at), Let go archives it, Remind me snoozes it back into the inbox (Faves.triage).
 """
 import datetime as dt
@@ -13,6 +15,7 @@ import anvil.tables as tables
 
 from . import common as C
 from . import Store
+from . import Taxonomy as T
 
 MIN_AGE_DAYS = 3
 REVIEW_DAYS = 60
@@ -90,7 +93,7 @@ def revisit_queue(filters=None):
         if mins and not (rm and rm <= mins):
             continue
         picked.append(r)
-    fits = {m: len([r for r in pool if (r["meta"] or {}).get("read_min") and (r["meta"] or {}).get("read_min") <= m]) for m in MINS if m}
+    fits = {m: len([r for r in pool if 0 < ((r["meta"] or {}).get("read_min") or 0) <= m]) for m in MINS if m}
     return C.ok(items=[Store.fave(r, me, lists=[], slim=True) for r in picked[:MAX]], left=len(picked),
                 cats=cats, fits={str(k): v for k, v in fits.items()}, stats=stats_for(rows, now),
                 on_this_day=on_this_day(rows, me, now))
@@ -118,3 +121,67 @@ def revisit_decide(fave_id, action):
     else:
         return C.fail("Unknown action.")
     return C.ok(fave=Store.fave(r, me, lists=[], slim=True))
+
+
+# ------------------------------------------------------------------------------------------- decide mode
+POOL = 300
+
+
+@anvil.server.callable(require_user=True)
+def decide_pool(source=None):
+    """The pile to choose from. source: {"cat": id} | {"list": id} | {"tag": name} | {"kind": "place"} | {} = everything.
+    Also the piles worth deciding about (more than ten things in them)."""
+    me = C.require_user()
+    f = source if isinstance(source, dict) else {}
+    now = C.now()
+    rows = [r for r in app_tables.faves.search(tables.order_by("created", ascending=False), owner=me)
+            if r["status"] in ("kept", "inbox") and not (r["remind_at"] is not None and r["remind_at"] > now)]
+    cats, tags = {}, {}
+    for r in rows:
+        cats[r["category"] or "other"] = cats.get(r["category"] or "other", 0) + 1
+        for t in r["tags"] or []:
+            tags[t] = tags.get(t, 0) + 1
+    name = "everything"
+    if f.get("list"):
+        lst = C.row_by_id(app_tables.lists, f["list"])
+        if Store.role(me, lst) is None:
+            return C.fail("That list isn't there any more, or it isn't shared with you.")
+        inside = set(li["fave"].get_id() for li in app_tables.list_items.search(list=lst) if li["fave"] is not None)
+        rows, name = [r for r in rows if r.get_id() in inside], lst["name"]
+    elif f.get("cat") in T.BY_ID:
+        rows, name = [r for r in rows if (r["category"] or "other") == f["cat"]], T.BY_ID[f["cat"]]["name"]
+    elif f.get("tag"):
+        rows, name = [r for r in rows if f["tag"] in (r["tags"] or [])], "#" + C.text(f["tag"], 30)
+    lists = []
+    for lst in app_tables.lists.search(owner=me):
+        n = len(app_tables.list_items.search(list=lst))
+        if n > 10:
+            lists.append({"id": lst.get_id(), "name": lst["name"], "emoji": lst["emoji"] or "", "n": n})
+    return C.ok(name=name, total=len(rows), items=[Store.fave(r, me, lists=[], slim=True) for r in rows[:POOL]],
+                piles={"cats": sorted([[k, v] for k, v in cats.items() if v > 10], key=lambda x: -x[1]),
+                       "tags": sorted([[k, v] for k, v in tags.items() if v > 10], key=lambda x: -x[1])[:8], "lists": lists})
+
+
+@anvil.server.callable(require_user=True)
+def decide_drop(fave_ids):
+    """Archive these. Returns how each was before, for decide_undo."""
+    me = C.require_user()
+    was = {}
+    for i in (fave_ids if isinstance(fave_ids, list) else [])[:POOL]:
+        r = C.row_by_id(app_tables.faves, i)
+        if r is not None and r["owner"] == me and r["status"] != "archived":
+            was[i] = r["status"]
+            r.update(status="archived", updated=C.now())
+    return C.ok(was=was)
+
+
+@anvil.server.callable(require_user=True)
+def decide_undo(was):
+    me = C.require_user()
+    n = 0
+    for i, status in list((was if isinstance(was, dict) else {}).items())[:POOL]:
+        r = C.row_by_id(app_tables.faves, i)
+        if r is not None and r["owner"] == me and r["status"] == "archived" and status in ("kept", "inbox"):
+            r.update(status=status, updated=C.now())
+            n += 1
+    return C.ok(back=n)
