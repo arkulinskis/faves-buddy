@@ -23,7 +23,6 @@ class Pack(PackTemplate):
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
         state.heading(self.title, 1)
-        state.set_control_attr(self.source_box, "aria-label", "Sources about")
         self.style = state.store_get("pack.style", "apa")
         self.style = self.style if self.style in HEAD else "apa"
         self.source = {args[0]: args[1]} if len(args) > 1 and args[0] in ("cat", "list", "tag") else None
@@ -39,6 +38,7 @@ class Pack(PackTemplate):
         self.source_box.items = items
         self.source_box.visible = bool(items)
         self.source_box.selected_value = now
+        state.set_control_attr(self.source_box, "aria-label", "Sources about")   # after the items: they draw a new <select>
         if now:
             k, v = now.split(":", 1)
             self.source = {k: v}
