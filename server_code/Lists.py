@@ -89,7 +89,7 @@ def get_list(list_id):
     my = []
     if role in ("owner", "editor"):
         inside = set(i["id"] for i in d["items"])
-        for r in app_tables.faves.search(tables.order_by("created", ascending=False), owner=me):
+        for r in app_tables.faves.search(*C.BIG, tables.order_by("created", ascending=False), owner=me):
             if r["status"] != "archived" and r.get_id() not in inside:
                 my.append({"id": r.get_id(), "title": r["title"], "cat": r["category"] or "other", "kind": r["kind"]})
     return C.ok(list=d, addable=my[:300], emojis=EMOJIS, colors=COLORS)

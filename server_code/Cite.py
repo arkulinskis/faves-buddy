@@ -231,7 +231,7 @@ def _rows(me, f):
         if Store.role(me, lst) is None:
             return None, ""
         return [li["fave"] for li in app_tables.list_items.search(tables.order_by("added"), list=lst) if li["fave"] is not None], lst["name"]
-    rows = [r for r in app_tables.faves.search(tables.order_by("created"), owner=me) if r["status"] in ("kept", "inbox")]
+    rows = [r for r in app_tables.faves.search(*C.BIG, tables.order_by("created"), owner=me) if r["status"] in ("kept", "inbox")]
     if f.get("cat") in T.BY_ID:
         return [r for r in rows if (r["category"] or "other") == f["cat"]], T.BY_ID[f["cat"]]["name"]
     if f.get("tag"):
@@ -274,7 +274,7 @@ def pack_topics():
     """What a pack can be made from: categories, lists and tags with web pages in them."""
     me = C.require_user()
     cats, tags = {}, {}
-    for r in app_tables.faves.search(owner=me):
+    for r in app_tables.faves.search(*C.BIG, owner=me):
         if r["url"] and r["status"] in ("kept", "inbox") and r["kind"] not in ("photo", "place"):
             cats[r["category"] or "other"] = cats.get(r["category"] or "other", 0) + 1
             for t in r["tags"] or []:

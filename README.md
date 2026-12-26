@@ -19,14 +19,14 @@ it on Android, iPhone/iPad and a computer (it installs from the browser, no stor
 or Google; Submit feedback (Prepsto); Privacy & Terms.
 
 **For members:**
-- **Faves (library, `#home`):** quick add (paste a link or Maps pin, or jot an idea: plain text = note, "idea:" = idea),
-  inbox nudge, *Coming up* (faves with an event date), *Rediscover* (an old fave, one per day), your lists, then every
-  kept fave as cards with filters: search (titles, notes, text read from pictures), kind, status (kept / + inbox /
-  archived), sort (newest, oldest, A–Z, most loved, coming up), category chips with counts, tag cloud. Heart on each
-  card = "Loved". New members get a welcome panel with "Load sample faves".
+- **Faves (library, `#home`):** one field that searches as you type (titles, notes, reasons, tags, the words inside pictures;
+  the matching words are marked on the picture) and that saves a pasted link with one line on why; plain text can be kept
+  as a note ("idea:" = idea). Under it ONE card with the next thing to do (inbox, a Sunday read, an event coming up, an old
+  fave; "Something else" shows the next). Then every kept fave with category chips and a Filter (kind, status, sort, tags),
+  "What's near me?" (position used on the device, after a tap) and, when it applies, "read older pictures" in small batches.
 - **Inbox (`#inbox`):** every new fave, already sorted: suggested category, confidence bar, the reasons ("schema.org:
   Recipe", "site: youtube.com", "OpenStreetMap: amenity=cafe", "you filed X under Y before"), tags. Keep (one tap),
-  Change (pick a category: teaches the sorter), lists, snooze (tonight / weekend / next week / month), archive, delete.
+  Change (pick a category: teaches the sorter), More (lists, snooze incl. "On a Sunday" and "When I'm near it", archive, delete, open).
   "Keep the N sure ones" in bulk. Keyboard: J/K, Enter, A, S, Delete. Tabs saved in bulk are read a few at a time in
   the background (progress bar). Inbox zero = confetti.
 - **Map (`#map`, `#map/find/<text>`, `#map/list/<id>`):** MapLibre + OpenFreeMap (light/dark follow the theme). Every
@@ -60,6 +60,12 @@ or Google; Submit feedback (Prepsto); Privacy & Terms.
 - **Lists (`#lists`, `#list/<id>`):** tiles with picture mosaics; create/edit (name, emoji, colour, description); add
   faves; remove; mini map of the list's places; Share: public link on/off (copy), invite by email as *can view* or
   *can add*, change roles, remove; invites to emails without an account wait for that sign-up; members can leave.
+- **Trip lists (`#trip/<token>`, switched on in a list's Share window):** friends without an account add places and links with
+  a first name; the owner approves or removes; limits per guest and list; the link can be ended. An example to try:
+  `#trip/demo-trip-quebec-weekend`. Read-only links (`#s/`) are separate and unchanged.
+- **Choose ten (`#decide`):** two at a time until ten remain; the others are archived, never deleted; undo.
+- **Source list (`#pack/cat|list|tag/<id>`):** a topic as APA 7, MLA 9 or plain, with missing authors and dates marked, never
+  guessed; copy, Word, print, BibTeX, RIS. Up to 10 sources free, longer ones with lifetime access.
 - **Revisit (`#revisit`, home nudge, Tidy hub):** "Still want this?" for the faves you kept but never opened (3+ days old,
   not reviewed in 60 days): a meter (opened X of Y), *On this day* (saved N months/years ago today), filters (time you have:
   reads that fit 5/15/30 min; category; oldest/newest), then one card at a time: Still want it, Let go (archive), Remind me
@@ -67,24 +73,29 @@ or Google; Submit feedback (Prepsto); Privacy & Terms.
   (Saved copy / It works), a moved one offers Use new address; Home's status filter gets "Broken links (n)".
 - **Moving from Pocket, Raindrop or Instapaper (`#moving`, public):** where each service keeps its export, what comes along,
   and why Faves Buddy is more than another pile; linked from the landing FAQ and Tools → Import.
-- **Tab sets (`#tabs`):** windows of tabs saved together (and imports): rename, open all, copy links, keep all, delete
+- **Tab sets (`#tabs`):** windows of tabs saved together (and imports): the ten you used last, rename, bring them back, copy links, keep all, delete
   the set (keep or delete its faves).
 - **Tools (`#tools/…`):** *Browser extension* (download zip, install steps, connection code, new code); *Import*
   (drop a file: Chrome/Firefox/Safari bookmarks HTML with folders → tags, OneTab text, Pocket / Raindrop.io / Instapaper CSV
   (saved dates, folders → tags, excerpts, highlights, favourites → Loved, archived items stay archived), Google Takeout
   Saved Places GeoJSON and saved-list CSV, a Faves Buddy JSON export, any text with links; chunks of 300; becomes a tab
-  set); *Export* (JSON, CSV, GeoJSON, bookmarks HTML by category); *Link health* (`#tools/links`: "Check my links" in
-  batches of 8 checked in parallel on the server; working / moved / gone / couldn't tell; gone links get "Saved copy" = a
-  Wayback Machine link the person opens, "It works", "Archive"; moved links get "Use new address"; rechecked after 30 days;
+  set); *Export* (one zip with everything and your pictures, or JSON, Markdown, CSV, GeoJSON, bookmarks HTML; free for good);
+  *Dead and double links* (`#tools/links`: the same page under several addresses merged, with undo; "Check my links" in
+  batches of 8 checked in parallel on the server; working / moved / gone / couldn't tell; gone links get the Internet Archive's
+  copy when its availability API has one, "It works", "Archive"; moved links get "Use new address"; rechecked after 30 days;
   sites that block robots are never called gone); *AI (your key)* (Anthropic key + model, test);
   *Events key* (Ticketmaster); *Home spot* (here, or search); *What it learned* (websites and words → category,
   accuracy "first guesses you kept", forget one / all); *Sample faves* (add / remove).
 
-**Chrome extension (`extension/`, MV3, v1.0.0):** popup: save this tab (note, list, optional category), save & close,
-save the whole window as a tab set (optionally closing it, pinned tabs stay), re-file what was just saved, reopen a tab
-set in a new window. Right-click: save page / link / picture / selected text as a note. Shortcuts Alt+Shift+S (tab),
-Alt+Shift+W (window). Reads the page it saves (title, description, picture, schema.org, place, event date) so the
-server doesn't fetch it again. Connects with a code from Tools (`FAVES1.<base64 {api origin, token}>`).
+**Chrome extension (`extension/`, MV3, v1.2.0):** popup: save this tab (reason, note, list, optional category), save & close,
+**save and close all my tabs** (saves in pieces, asks the server which ones it holds, only then closes; pinned tabs, tabs playing
+sound and browser pages stay; tabs with half-filled forms stay if you give the optional permission; up to 1,500 per set), only save
+them, bring a set back (all, or the ten used last; a copy of the last set also stays in the browser). Right-click: save page /
+link / picture / selected text. Shortcuts Alt+Shift+S (tab), Alt+Shift+W (window). Connects with a code from Tools
+(`FAVES1.<base64 {api origin, token}>`). Older versions keep working.
+
+**Lifetime access ($19 once, `server_code/lifetime_config.py`):** longer source lists and several open trip links. Everything
+else is free. Without a Stripe key everything is unlocked and no price is shown.
 
 **For admins** (`#admin`; your admin email (App Secret `admin_emails`) becomes an admin on first sign-in):
 - **Overview:** people, faves (this week), saved from the extension, people using the extension, lists (public).
@@ -166,9 +177,9 @@ client_code/    startup.py, router.py (pages + sign-in rules), state.py, auth.py
                 cards), Dialogs/ (lists, snooze, share), Components/ (Cover, MapView, CatPicker, Found, AiNudge), legal.py
 theme/assets/   app.css (tokens, the neumorphic look, every page, the Forms layer), app-kit.js, icons.css (generated),
                 fb-engine.js (covers, hours, distances, location, import/export, Tidy helpers), fb-map.js (MapLibre + open data),
-                fb-media.js (shrink, EXIF, on-device OCR, BYOK AI), legal-kit.js, icons, demo-poster.jpg, the extension zip
+                fb-media.js (shrink, EXIF, on-device OCR, BYOK AI), fb-nd.js (marked words, zip, Markdown, source list files), fb-nd3d.js (the landing desk), legal-kit.js, icons, demo-poster.jpg, the extension zip
 server_code/    Taxonomy.py + Classify.py (sorting), Fetch.py (reading links, Maps URLs, OSM matching), Store.py (shared fave logic),
-                Faves.py, Lists.py, Social.py (shared fave links, Top faves), Clip.py (extension endpoint), Tidy.py (phone piles,
+                Faves.py, Lists.py, Trips.py, Dupes.py, Shots.py, Resurface.py, Cite.py, LinkHealth.py, Revisit.py, Lifetime.py, Social.py (shared fave links, Top faves), Clip.py (extension endpoint), Tidy.py (phone piles,
                 share target, manifest), Discover.py, AISort.py, DemoData.py, Admin.py, Accounts.py, Feedback.py, common.py
 extension/      the Chrome extension (manifest, background.js, popup); zipped into theme/assets by tools/build_extension.py
 tools/          check.py, ui_test.py + ui/ (flow, phone, admin, a11y, seed), assets.py, build_icons.py, build_extension.py,

@@ -841,13 +841,13 @@ native_deps:
     <!-- Prepsto feedback panel: every "Submit feedback" link and button opens it (it is the only feedback channel). No floating button, no cookies, nothing loads until it is opened. Codes: APP_MAKER/prepsto-links.json -->
     <script src="https://prepsto.com/_/theme/widget.js" data-prepsto="vef7qyr" data-button="false" data-label="Submit feedback" async></script>
     <link rel="stylesheet" href="_/theme/icons.css?v=65344ad6d0">
-    <link rel="stylesheet" href="_/theme/app.css?v=8d946a9b3b">
+    <link rel="stylesheet" href="_/theme/app.css?v=98c17a9136">
     <script src="_/theme/app-kit.js?v=09bf12029d"></script>
     <script src="_/theme/fb-engine.js?v=e8e2f64910"></script>
     <script src="_/theme/fb-map.js?v=30c74f4db6"></script>
     <script src="_/theme/fb-media.js?v=9890274c6a"></script>
     <script src="_/theme/fb-nd.js?v=5231062e2a"></script>
-    <script defer src="_/theme/fb-nd3d.js?v=38232f99f7"></script>
+    <script defer src="_/theme/fb-nd3d.js?v=7c703e6385"></script>
 package_name: Faves_Buddy
 runtime_options:
   client_version: '3'

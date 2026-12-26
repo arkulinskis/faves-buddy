@@ -115,7 +115,7 @@ def _spot_for(me):
     p = Store.prefs_for(me)
     if p["home"]:
         return p["home"]["lat"], p["home"]["lng"], "around " + (p["home"].get("label") or "your home spot")
-    pts = [(r["lat"], r["lng"]) for r in app_tables.faves.search(owner=me) if r["lat"] is not None and r["status"] != "archived"]
+    pts = [(r["lat"], r["lng"]) for r in app_tables.faves.search(*C.BIG, owner=me) if r["lat"] is not None and r["status"] != "archived"]
     if not pts:
         return None
     return sum(a for a, _ in pts) / len(pts), sum(b for _, b in pts) / len(pts), "around your places"

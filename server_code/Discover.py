@@ -78,7 +78,7 @@ def _centers(rows, home):
 def taste():
     me = C.require_user()
     p = Store.prefs_for(me)
-    rows = [r for r in app_tables.faves.search(owner=me) if r["status"] != "archived"]
+    rows = [r for r in app_tables.faves.search(*C.BIG, owner=me) if r["status"] != "archived"]
     kept = [r for r in rows if r["status"] == "kept" or r["confirmed"]]
     places = [r for r in kept if r["lat"] is not None]
 

@@ -32,7 +32,7 @@ def _mine(fave_id):
 
 
 def _my_rows(me):
-    return app_tables.faves.search(tables.order_by("created", ascending=False), owner=me)
+    return app_tables.faves.search(*C.BIG, tables.order_by("created", ascending=False), owner=me)
 
 
 def _snoozed(r, now):
@@ -128,7 +128,7 @@ def _page(rows, me, filters):
     out = [Store.fave(r, me, lists=[], slim=True) for r in rows]
     q = C.text((filters or {}).get("q"), 80)
     if q:
-        hits = Shots.hits_for([r for r in rows if r["photo_key"]], q)
+        hits = Shots.hits_for([r for r in rows if r["photo_key"] or r["kind"] == "photo"], q)
         for d in out:
             if d["id"] in hits:
                 d["hits"] = hits[d["id"]]
@@ -382,7 +382,7 @@ def _delete(r):
     ts = r["tabset"]
     r.delete()
     if ts is not None:
-        n = len(app_tables.faves.search(tabset=ts))
+        n = len(app_tables.faves.search(*C.BIG, tabset=ts))
         if n == 0:
             ts.delete()
         else:
@@ -528,7 +528,7 @@ def tabsets():
     me = C.require_user()
     out = []
     for ts in app_tables.tabsets.search(tables.order_by("created", ascending=False), owner=me):
-        rows = list(app_tables.faves.search(tabset=ts))
+        rows = list(app_tables.faves.search(*C.BIG, tabset=ts))
         tabs = ts["tabs"] or []
         ids = {r.get_id(): r for r in rows}
         recent = sorted([t for t in tabs if t.get("last")], key=lambda t: -t["last"])[:10]
@@ -566,7 +566,7 @@ def delete_tabset(tabset_id, with_faves=False):
     ts = C.row_by_id(app_tables.tabsets, tabset_id)
     if ts is None or ts["owner"] != me:
         return C.ok()
-    for r in list(app_tables.faves.search(tabset=ts)):
+    for r in list(app_tables.faves.search(*C.BIG, tabset=ts)):
         if with_faves:
             _delete(r)
         else:
@@ -635,7 +635,7 @@ def import_items(items, source="import", group_name=None):
         added += created
         again += not created
     if ts is not None:
-        ts["count"] = len(app_tables.faves.search(tabset=ts))
+        ts["count"] = len(app_tables.faves.search(*C.BIG, tabset=ts))
         if not ts["count"]:
             ts.delete()
     return C.ok(added=added, again=again)

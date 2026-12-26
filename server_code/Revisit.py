@@ -80,7 +80,7 @@ def revisit_queue(filters=None):
     cat = f.get("cat") or None
     order = "new" if f.get("order") == "new" else "old"
     now = C.now()
-    rows = list(app_tables.faves.search(tables.order_by("created", ascending=order != "new"), owner=me))
+    rows = list(app_tables.faves.search(*C.BIG, tables.order_by("created", ascending=order != "new"), owner=me))
     pool = [r for r in rows if waiting(r, now)]
     cats = {}
     for r in pool:
@@ -129,12 +129,12 @@ POOL = 300
 
 @anvil.server.callable(require_user=True)
 def decide_pool(source=None):
-    """The pile to choose from. source: {"cat": id} | {"list": id} | {"tag": name} | {"kind": "place"} | {} = everything.
+    """The pile to choose from. source: {"all": True} | {"cat": id} | {"list": id} | {"tag": name} | {"kind": "place"} | {} = everything.
     Also the piles worth deciding about (more than ten things in them)."""
     me = C.require_user()
     f = source if isinstance(source, dict) else {}
     now = C.now()
-    rows = [r for r in app_tables.faves.search(tables.order_by("created", ascending=False), owner=me)
+    rows = [r for r in app_tables.faves.search(*C.BIG, tables.order_by("created", ascending=False), owner=me)
             if r["status"] in ("kept", "inbox") and not (r["remind_at"] is not None and r["remind_at"] > now)]
     cats, tags = {}, {}
     for r in rows:

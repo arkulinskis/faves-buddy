@@ -215,6 +215,7 @@ class Tools(ToolsTemplate):
             state.toast("Home offers reads on Sundays." if on else "No more Sunday reads.", "ok")
 
     def _link_counts(self, c):
+        self.lk_stats_part.visible = any(c.get(k) for k in ("ok", "moved", "gone", "unsure"))
         self.lk_ok.text = str(c.get("ok") or 0)
         self.lk_moved.text = str(c.get("moved") or 0)
         self.lk_gone.text = str(c.get("gone") or 0)

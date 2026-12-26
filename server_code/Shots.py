@@ -102,7 +102,7 @@ def photos_unread(limit=4, skip=None):
     """The next few pictures without read text (skip: ids the browser couldn't open)."""
     me = C.require_user()
     skip = set(i for i in (skip or []) if isinstance(i, str)) if isinstance(skip, list) else set()
-    rows = [r for r in app_tables.faves.search(tables.order_by("created", ascending=False), owner=me) if _unread(r)]
+    rows = [r for r in app_tables.faves.search(*C.BIG, tables.order_by("created", ascending=False), owner=me) if _unread(r)]
     todo = [r for r in rows if r.get_id() not in skip]
     n = max(1, min(8, int(limit))) if isinstance(limit, (int, float)) else 4
     return C.ok(left=len(todo), photos=[{"id": r.get_id(), "title": r["title"], "image": Store.photo_url(r)} for r in todo[:n]])
@@ -113,6 +113,6 @@ def photo_hits(fave_id, q):
     """Where a search's words are on one picture (the fave's own page)."""
     me = C.require_user()
     r = C.row_by_id(app_tables.faves, fave_id)
-    if r is None or not Store.can_view(me, r) or not r["photo_key"]:
+    if r is None or not Store.can_view(me, r) or r["kind"] != "photo":
         return {"hits": None}
     return {"hits": hits_for([r], C.text(q, 80)).get(r.get_id())}

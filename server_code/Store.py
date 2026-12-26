@@ -193,7 +193,7 @@ def create(owner, f, source="app", tabset=None, model=None, enrich_now=False, kn
 
 def known_links(owner):
     out = {}
-    for r in app_tables.faves.search(tables.order_by("created", ascending=False), owner=owner):
+    for r in app_tables.faves.search(*C.BIG, tables.order_by("created", ascending=False), owner=owner):
         if r["url_norm"] and (r["status"] != "archived" or r["url_norm"] not in out):
             out[r["url_norm"]] = r
     return out

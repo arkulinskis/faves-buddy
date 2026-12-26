@@ -104,6 +104,8 @@
       var CW = 6.3, CH = 2.9, CD = 2.1, dw = 1.96, dh = 1.28;
       var body = new T.Mesh(slab(T, CW, CH, CD, .16), wood); body.position.set(0, CH / 2, 0); desk.add(body);
       var top = new T.Mesh(slab(T, CW + .3, .16, CD + .3, .07), new T.MeshLambertMaterial({ color: '#7A62B8' })); top.position.set(0, CH + .07, .15); desk.add(top);
+      var shelf = new T.Mesh(slab(T, CW, .1, .7, .04), new T.MeshLambertMaterial({ color: '#7A62B8' })); shelf.position.set(0, CH + 1.2, -.95); desk.add(shelf);
+      [-1, 1].forEach(function (s) { var p = new T.Mesh(new T.BoxGeometry(.12, 1.1, .5), wood); p.position.set(s * (CW / 2 - .2), CH + .65, -1.3); desk.add(p); });
       var floor = new T.Mesh(new T.CircleGeometry(4.1, 48), new T.MeshBasicMaterial({ color: '#2B2636' })); floor.rotation.x = -Math.PI / 2; floor.scale.y = .4; floor.position.set(0, -.02, -.4); desk.add(floor);
       DRAWERS.forEach(function (d, i) {
         var g = new T.Group(), col = i % 3, row = i < 3 ? 1 : 0;
@@ -149,7 +151,7 @@
       }
       function place(it) {
         if (it.state === 'mess') return messy(it);
-        if (it.state === 'top') { var a = it.top - (tops - 1) / 2; return { p: [a * .66, -3.25 + CH + .15 + it.h * .36, .35 + (it.top % 2) * .3], r: [-.08, 0, 0], s: .7 }; }
+        if (it.state === 'top') { var up = it.top >= tops / 2, a = it.top % (tops / 2) - (tops / 2 - 1) / 2; return { p: [a * 1.24, -3.25 + CH + (up ? 1.25 : .15) + it.h * .5, up ? -1.1 : .45], r: [-.05, 0, 0], s: 1.02 }; }
         var d = drawers[it.state]; return { p: [d.g.position.x + (it.slot % 2 - .5) * .5, -3.25 + d.g.position.y - .06, d.g.position.z - .35 - it.slot * .26], r: [-.12, 0, 0], s: .72 };
       }
       function put(it, o) { it.g.position.fromArray(o.p); it.g.rotation.set(o.r[0], o.r[1], o.r[2]); it.g.scale.setScalar(o.s); }

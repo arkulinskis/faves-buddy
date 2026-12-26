@@ -106,7 +106,7 @@ def _score(r):
 
 def _groups(me):
     by = {}
-    for r in app_tables.faves.search(owner=me):
+    for r in app_tables.faves.search(*C.BIG, owner=me):
         if not r["url"] or r["kind"] == "photo" or Fetch.is_maps_url(r["url"]):
             continue
         k = same_page(r["url"])

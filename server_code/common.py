@@ -14,8 +14,17 @@ import threading
 import anvil.server
 import anvil.users
 import anvil.tables as tables
+import anvil.tables.query as q
 from anvil.tables import app_tables
 
+
+# For reading somebody's whole collection: 2,000 faves in 4 trips to the database instead of 20, and of the tab set only
+# its name (its long list of tabs would come along with every fave). Other columns still load when they are asked for.
+BIG = (q.page_size(500), q.fetch_only("kind", "title", "url", "url_norm", "domain", "note", "category", "confidence", "suggested", "confirmed",
+                                      "reasons", "tags", "status", "stage", "rating", "lat", "lng", "address", "osm", "meta", "photo_key",
+                                      "source", "saves", "enriched", "remind_at", "event_at", "opened_at", "created", "updated", "is_demo",
+                                      "is_sample", "share_token",
+                                      owner=q.fetch_only("email", "display_name"), tabset=q.fetch_only("name")))
 
 _open = threading.local()
 

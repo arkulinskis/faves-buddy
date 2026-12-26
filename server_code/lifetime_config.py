@@ -13,11 +13,11 @@ FREE = [
     "Everything you use today: saving, sorting, search in pictures, lists, the map and the extension",
     "Closing all your tabs and bringing them back, dead link rescue, merging duplicates",
     "Full export with your pictures, always",
-    "Research packs of up to 10 sources",
+    "Source lists of up to 10 sources",
     "One trip link open to friends at a time",
 ]
 PAID = [
-    "Research packs of any size, up to 300 sources: APA, MLA, plain, Word, BibTeX and RIS",
+    "Source lists of any size, up to 300 sources: APA, MLA, plain, Word, BibTeX and RIS",
     "As many trip links open to friends as you like",
 ]
 PRICE = 19

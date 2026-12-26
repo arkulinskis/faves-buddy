@@ -74,3 +74,7 @@ def not_(*values, **kw):
 
 def fetch_only(*cols, **links):
     return None  # a hint for Anvil's loader; no effect here
+
+
+def page_size(n):
+    return None  # a hint for Anvil's loader; no effect here

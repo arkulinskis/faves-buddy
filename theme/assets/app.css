@@ -1609,7 +1609,7 @@ input.anvil-role-td-shot-title { font: 700 1rem/1.3 var(--font-body); }
 p.nd-fb-note { justify-content: flex-start; }
 .nd-fb-why { display: block; margin: 0; font-size: .875rem; line-height: 1.4; color: var(--c-ink); overflow-wrap: anywhere; }
 .nd-fb-why:empty { display: none; }
-.nd-fb-h3 { margin: 18px 0 8px; font: 500 1rem/1.4 var(--font-display); }
+.fb-panel h3.nd-fb-h3 { margin: 24px 0 10px; font: 500 1rem/1.4 var(--font-display); }
 .nd-fb-more { margin-top: 0; }
 .nd-fb-back { display: flex; gap: 8px; align-items: center; }
 .anvil-role-nd-fb-rows { display: block; width: 100%; }
@@ -1684,4 +1684,5 @@ p.nd-fb-note { justify-content: flex-start; }
 .nd-fb-drawers button:hover { background: #4A4458; }
 .nd-fb-drawers button:focus-visible { outline: 3px solid #D0BCFF; outline-offset: -2px; }
 .ui-empty .anvil-role-fine-print { text-align: center; }
+.fb-panel h3.nd-fb-h3 ~ p { margin-top: 12px; }
 @media (max-width: 640px) { .nd-fb-scene { min-height: 330px; } .nd-fb-desk-bar { padding: 0 16px 8px; } .nd-fb-drawers { padding: 0 10px 14px; } .nd-fb-desk-bar .ui-btn { width: 100%; justify-content: center; } }

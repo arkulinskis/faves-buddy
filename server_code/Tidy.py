@@ -120,7 +120,7 @@ def triage_links(items=None, text=None):
     items = [i for i in (items or []) if isinstance(i, dict) and i.get("url")][:MAX_LINKS]
     if not items:
         return C.fail("No links found. Paste one link per line.")
-    mine = {r["url_norm"]: r for r in app_tables.faves.search(owner=me) if r["url_norm"]}
+    mine = {r["url_norm"]: r for r in app_tables.faves.search(*C.BIG, owner=me) if r["url_norm"]}
     model = Store.model_of(me)
     out, seen = [], set()
     for it in items:
@@ -201,7 +201,7 @@ def triage_save(items, group=None, drop_code=None):
         c = row["category"] or "other"
         by_cat[c] = by_cat.get(c, 0) + 1
     if ts is not None:
-        ts["count"] = len(app_tables.faves.search(tabset=ts))
+        ts["count"] = len(app_tables.faves.search(*C.BIG, tabset=ts))
         if not ts["count"]:
             ts.delete()
             ts = None

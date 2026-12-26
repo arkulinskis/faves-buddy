@@ -162,7 +162,7 @@ def _do(me, action, d):
             urls = [t["u"] for t in ts["tabs"] if t.get("u")]
             return {"ok": True, "urls": urls if d.get("all") else urls[:MAX_TABS], "windows": [t.get("w") or 0 for t in ts["tabs"] if t.get("u")],
                     "last": [t.get("last") or 0 for t in ts["tabs"] if t.get("u")]}
-        return {"ok": True, "urls": [r["url"] for r in app_tables.faves.search(tabset=ts) if r["url"]][:MAX_TABS]}
+        return {"ok": True, "urls": [r["url"] for r in app_tables.faves.search(*C.BIG, tabset=ts) if r["url"]][:MAX_TABS]}
     if action == "drop_links":
         # Tabs open on another device (the popup's "Tabs on your other devices"): parked for the app's tab sorter,
         # which the extension then opens at #share/<code>.
@@ -185,9 +185,9 @@ def _tab(i, row):
 def _there(me, ts):
     """The ids of this set's faves that really are in the table, read in one go (1,500 single look-ups take too long)."""
     want = set(t.get("id") for t in ts["tabs"] or [])
-    got = set(r.get_id() for r in app_tables.faves.search(owner=me, tabset=ts))
+    got = set(r.get_id() for r in app_tables.faves.search(*C.BIG, owner=me, tabset=ts))
     if want - got:   # saved before, so they belong to an older set or to none
-        got |= set(r.get_id() for r in app_tables.faves.search(owner=me))
+        got |= set(r.get_id() for r in app_tables.faves.search(*C.BIG, owner=me))
     return want & got
 
 

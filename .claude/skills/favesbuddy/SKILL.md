@@ -110,11 +110,23 @@ lists, list_items, members, prefs (settings: drops, shots_seen, ai_sort, `top_fa
 
 ## Gotchas
 
+- **Whole-collection reads use `*C.BIG`** (common.py: page size + fetch_only). Without it every fave brings its whole tab set
+  along and 2,000 faves take 5 s. A new faves column has to be added to that list (it still loads without, one row at a time).
+- **Transactions:** Anvil refuses one inside another. Use `@C.in_tx`, never `@tables.in_transaction`; never swallow
+  TransactionConflict in a broad except.
+- **New Dawn modules (Dec 2026):** Trips (guest links, limits, hashed guest key), Dupes (same_page: when in doubt, two pages; merged
+  copies get owner None + status "merged"), Shots (photo_words table: where words sit, hits_for), Resurface (next_up = the one card
+  on Home; no background job, promise no notification), Cite (APA/MLA rules, never guesses), LinkHealth.archive_for (one request
+  per dead link, private-looking addresses never sent), Revisit.decide_*. Client engines: fb-nd.js, fb-nd3d.js (FB.desk; draws only
+  while something moves). CSS classes start with `nd-fb-`.
+- Extension: check_set must stay fast for 1,500 tabs; popup and worker talk through `plan` and `bankrupt`. Branded Chrome no
+  longer loads unpacked extensions from the command line: test with Playwright's Chromium.
+
 - **Revisit + Link health keep their state in `faves.meta`** (no columns): `meta.revisited` (ISO, "still want it" stamp,
   60 days) and `meta.link` = {state ok|moved|gone|unsure, code, moved_to, checked}. Both are in Store.META_KEYS, or
   clean_meta (enrich, OCR saves) would drop them. Link checks: only 404/410/DNS failure/deep link -> home page count as
-  gone; 403/429/5xx/timeouts are "unsure". Samples and demo faves are never checked. "Saved copy" is a plain
-  web.archive.org link the person opens (nothing is sent to archive.org by the app, so no legal-kit change).
+  gone; 403/429/5xx/timeouts are "unsure". Samples and demo faves are never checked. The archive link comes
+  from the public availability API (meta.archive), only when a copy exists.
 - Imports keep `added` (Store.create's `created`, past dates only) and `status: archived` from Pocket/Instapaper/Raindrop;
   the CSV parser is P.csv in fb-engine.js (folders that are only a reading status, like Unread/Archive, don't become tags).
 

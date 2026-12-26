@@ -28,7 +28,7 @@ class Decide(DecideTemplate):
         self.piles.add_event_handler("x-chip", self._pile)
         self._off_keys = window.FB.onKeys(anvil.js.report_exceptions(self._key))
         fb.boot()
-        self.source = {args[0]: args[1]} if len(args) > 1 and args[0] in ("cat", "list", "tag") else None
+        self.source = {args[0]: args[1]} if len(args) > 1 and args[0] in ("cat", "list", "tag", "all") else None
         self._load()
 
     def leave(self):
@@ -74,6 +74,8 @@ class Decide(DecideTemplate):
             items = [{"key": "list:" + x["id"], "label": "%s %s" % (x["emoji"] or "⭐", x["name"]), "n": x["n"]} for x in piles["lists"]]
             items += [{"key": "cat:" + k, "label": fb.cat_label(k), "n": v} for k, v in piles["cats"]]
             items += [{"key": "tag:" + k, "label": "#" + k, "n": v} for k, v in piles["tags"]]
+            if not self.source and TEN < self.d["total"] <= 300:
+                items.append({"key": "all:faves", "label": "Everything", "n": self.d["total"]})
             self.piles.items = items
             few = "There are only %s in %s: nothing to decide there. " % (state.plural(n, "thing"), self.name) if self.source else ""
             self.start_text.text = few + ("Which pile?" if items else "This is for piles of more than ten things. None of yours is that big yet.")

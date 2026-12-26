@@ -162,7 +162,7 @@ def _counts(rows, now):
 
 
 def _mine(me):
-    return [r for r in app_tables.faves.search(tables.order_by("created", ascending=False), owner=me) if _checkable(r)]
+    return [r for r in app_tables.faves.search(*C.BIG, tables.order_by("created", ascending=False), owner=me) if _checkable(r)]
 
 
 def _item(r, me):

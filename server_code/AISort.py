@@ -266,7 +266,7 @@ def admin_ai_test(model=None):
     me = C.require_admin()
     if _key() is None:
         return C.fail("Add the secret %s in the Anvil editor (App Secrets) first." % SECRET)
-    rows = sorted([r for r in app_tables.faves.search(owner=me) if r["status"] != "drop"], key=lambda r: r["confidence"] or 0)[:8]
+    rows = sorted([r for r in app_tables.faves.search(*C.BIG, owner=me) if r["status"] != "drop"], key=lambda r: r["confidence"] or 0)[:8]
     if not rows:
         return C.fail("Save a few things (or load the samples on your Faves page) to test with.")
     t0 = time.time()

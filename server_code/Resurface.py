@@ -79,7 +79,7 @@ def near_places():
     """The person's own places, for the "near me" list their browser works out itself."""
     me = C.require_user()
     out = []
-    for r in app_tables.faves.search(owner=me):
+    for r in app_tables.faves.search(*C.BIG, owner=me):
         if r["lat"] is not None and r["status"] != "archived":
             out.append(Store.fave(r, me, lists=[], slim=True))
     return C.ok(places=out[:3000])

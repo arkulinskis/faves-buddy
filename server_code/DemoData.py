@@ -16,6 +16,7 @@ import anvil.tables as tables
 from anvil.tables import app_tables
 
 from . import common as C
+from . import Shots
 from . import Store
 
 DEMO_USERS = [
@@ -135,6 +136,11 @@ LISTS = [
     ("Rainy day ideas", "🌧️", "#42a5f5", "Sample list: things to do when it pours.", ["machines", "ruelle", "stars", "librairie", "lofi"], False),
     ("Date nights", "❤️", "#ec407a", "Sample list: for special evenings.", ["nonna", "hibou", "belvedere", "jazz"], False),
 ]
+# Where the words are on demo-poster.jpg, as FB.readPhoto reads them: a search in the samples marks them on the picture.
+POSTER_WORDS = {"w": 720, "h": 960, "b": [["JAZZ", 42, 456, 215, 65], ["AU", 285, 456, 124, 65], ["PARC", 434, 455, 242, 66],
+                ["Samedi", 201, 545, 143, 35], ["soir", 362, 545, 72, 35], ["19h", 452, 545, 68, 35], ["Parc", 246, 607, 79, 33],
+                ["Laurier", 344, 605, 134, 35], ["Entrée", 194, 764, 117, 30], ["libre", 326, 764, 81, 30], ["Free", 451, 765, 77, 29],
+                ["Trio", 191, 822, 55, 25], ["Bleu", 260, 821, 58, 26], ["Nuit", 333, 822, 60, 25], ["invités", 438, 822, 91, 25]]}
 TABSET = ("Saturday morning tabs", ["ramen", "quebec", "shoes", "pottery"])
 
 
@@ -158,6 +164,8 @@ def load_samples(user, demo=False):
             Store.confirm(row, cat or row["category"])
         rows[key] = row
         n += created
+        if key == "jazz":
+            Shots.store_words(row, POSTER_WORDS)
     for name, emoji, color, desc, items, public in LISTS:
         lst = app_tables.lists.add_row(owner=user, name=name, emoji=emoji, color=color, description=desc,
                                        share_token=Store.token(22) if public else None, is_public=public,
@@ -249,6 +257,9 @@ def remove(remember=True):
     for lst in app_tables.lists.search(is_demo=True):
         for t in app_tables.trip_adds.search(list=lst):
             t.delete()
+    for f in app_tables.faves.search(is_demo=True, kind="photo"):
+        for w in app_tables.photo_words.search(fave=f):
+            w.delete()
     for name in DEMO_TABLES:
         for r in getattr(app_tables, name).search(is_demo=True):
             r.delete()
