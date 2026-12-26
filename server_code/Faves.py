@@ -11,9 +11,12 @@ from . import common as C
 from . import AISort
 from . import Classify
 from . import DemoData
+from . import Dupes
 from . import Fetch
 from . import LinkHealth
+from . import Resurface
 from . import Revisit
+from . import Shots
 from . import Store
 from . import Taxonomy as T
 
@@ -46,7 +49,7 @@ def fb_boot():
             "ai": AISort.state_for(me)}
 
 
-PRIVATE_SETTINGS = ("shots_seen", "drops", "ai_day", "ai_n")
+PRIVATE_SETTINGS = ("shots_seen", "drops", "ai_day", "ai_n", "links_auto_at")
 
 
 def public_settings(p):
@@ -57,7 +60,7 @@ def public_settings(p):
 # ------------------------------------------------------------------------------------------- library
 def _filter(rows, f, me):
     f = f or {}
-    cat, kind, status, q = f.get("cat"), f.get("kind"), f.get("status") or "kept", C.text(f.get("q"), 80).lower()
+    cat, kind, status, q = f.get("cat"), f.get("kind"), f.get("status") or "kept", Shots.fold(C.text(f.get("q"), 80))
     tag, list_id, stage = f.get("tag"), f.get("list"), f.get("stage")
     in_list = None
     if list_id:
@@ -92,9 +95,10 @@ def _filter(rows, f, me):
             continue
         if q:
             m = r["meta"] or {}
-            hay = " ".join([r["title"] or "", r["note"] or "", r["domain"] or "", r["address"] or "", " ".join(r["tags"] or []),
-                            m.get("description") or "", m.get("ocr") or "", m.get("site_name") or ""]).lower()
-            if not all(w in hay for w in q.split()):
+            hay = Shots.fold(" ".join([r["title"] or "", r["note"] or "", m.get("reason") or "", r["domain"] or "", r["address"] or "",
+                                       " ".join(r["tags"] or []), m.get("description") or "", m.get("ocr") or "", m.get("site_name") or ""]))
+            missing = [w for w in q.split() if w not in hay]
+            if missing and not (m.get("ocr") and Shots.close_enough(missing, m["ocr"])):
                 continue
         out.append(r)
     sort = f.get("sort") or "new"
@@ -116,17 +120,31 @@ def list_faves(filters=None, offset=0):
     rows = _filter(_my_rows(me), filters, me)
     offset = max(0, int(offset or 0))
     page = rows[offset:offset + PAGE]
-    return {"faves": [Store.fave(r, me, lists=[], slim=True) for r in page], "total": len(rows), "more": offset + PAGE < len(rows)}
+    return {"faves": _page(page, me, filters), "total": len(rows), "more": offset + PAGE < len(rows)}
+
+
+def _page(rows, me, filters):
+    """One page of cards. When searching, pictures also say where the words are on them (hits)."""
+    out = [Store.fave(r, me, lists=[], slim=True) for r in rows]
+    q = C.text((filters or {}).get("q"), 80)
+    if q:
+        hits = Shots.hits_for([r for r in rows if r["photo_key"]], q)
+        for d in out:
+            if d["id"] in hits:
+                d["hits"] = hits[d["id"]]
+    return out
 
 
 @anvil.server.callable(require_user=True)
-def faves_home(filters=None):
-    """The library page in one call: counts, inbox size, lists, what's coming up, one to rediscover, the first page."""
+def faves_home(filters=None, local=None):
+    """The library page in one call: counts, inbox size, what to do next, the first page. local: the browser's own
+    {"day": "2026-12-27", "dow": 0-6 (0 = Sunday), "hour": 9}, for Sunday reads."""
     me = C.require_user()
     Store.claim_invites(me)
     rows = list(_my_rows(me))
     now = C.now()
     kept = [r for r in rows if r["status"] == "kept"]
+    p = Store.prefs_for(me)
     counts = {}
     for r in kept:
         counts[r["category"] or "other"] = counts.get(r["category"] or "other", 0) + 1
@@ -147,9 +165,9 @@ def faves_home(filters=None):
             "week": len([r for r in rows if r["created"] > now - dt.timedelta(days=7)]),
             "soon": [Store.fave(r, me, lists=[], slim=True) for r in soon],
             "rediscover": Store.fave(rediscover, me, lists=[], slim=True) if rediscover else None,
-            "lists": _brief_lists(me), "has_samples": any(r["is_sample"] for r in rows), "count_all": len(rows),
-            "faves": [Store.fave(r, me, lists=[], slim=True) for r in listed[:PAGE]], "total": len(listed), "more": len(listed) > PAGE,
-            "tabsets": len(app_tables.tabsets.search(owner=me)),
+            "next": Resurface.next_up(me, rows, now, local, p["settings"] or {}), "unread_photos": Shots.unread_count(rows),
+            "links_due": LinkHealth.monthly_due(p["settings"] or {}, rows, now), "has_samples": any(r["is_sample"] for r in rows), "count_all": len(rows),
+            "faves": _page(listed[:PAGE], me, filters), "total": len(listed), "more": len(listed) > PAGE,
             "revisit": Revisit.stats_for(rows, now), "broken": len([r for r in rows if r["status"] != "archived" and LinkHealth.is_broken(r)])}
 
 
@@ -163,7 +181,7 @@ def _brief_lists(me):
         if lst is not None:
             out.append({"id": lst.get_id(), "name": lst["name"], "emoji": lst["emoji"] or "", "color": lst["color"] or "",
                         "count": len(app_tables.list_items.search(list=lst)), "public": bool(lst["is_public"]), "role": m["role"],
-                        "owner": C.name_of(lst["owner"])})
+                        "owner": C.public_name(lst["owner"])})
     return out
 
 
@@ -263,6 +281,32 @@ def update_fave(fave_id, fields):
         if not t:
             return C.fail("Give it a name.")
         upd["title"] = t
+    m = dict(r["meta"] or {})
+    if "reason" in f:
+        m["reason"] = C.text(f["reason"], 140)
+        if not m["reason"]:
+            m.pop("reason")
+        upd["meta"] = m
+    if "author" in f:
+        m["author"] = C.text(f["author"], 400)
+        m["author_org"] = bool(f.get("author_org"))
+        upd["meta"] = m
+    if "published" in f:
+        when = Fetch._published(C.text(f["published"], 20))
+        if C.text(f["published"], 20) and not when:
+            return C.fail("Write the date as 2026-05-17, 2026-05 or 2026.")
+        m["published"] = when
+        upd["meta"] = m
+    if "site_name" in f:
+        m["site_name"] = C.text(f["site_name"], 80)
+        upd["meta"] = m
+    if "back" in f:
+        if f["back"] not in ("", None, "sunday", "near"):
+            return C.fail("Pick Sunday or nearby.")
+        if f["back"] == "near" and r["lat"] is None:
+            return C.fail("Put it on the map first, then it can come back when you're nearby.")
+        m["back"] = f["back"] or ""
+        upd["meta"] = m
     if "note" in f:
         upd["note"] = C.text(f["note"], 4000, multiline=True) or None
     if "url" in f:
@@ -270,7 +314,8 @@ def update_fave(fave_id, fields):
         upd.update(url=url or None, url_norm=Fetch.normalize_url(url) if url else None, domain=Classify.domain_of(url) if url else None)
     if "tags" in f:
         upd["tags"] = Store._merge_tags([t for t in (f["tags"] or []) if isinstance(t, str)], [])
-        upd["meta"] = dict(r["meta"] or {}, tags_edited=True)
+        m["tags_edited"] = True
+        upd["meta"] = m
     if "stage" in f:
         if f["stage"] not in Store.STAGES:
             return C.fail("Unknown stage.")
@@ -329,6 +374,9 @@ def opened(fave_id):
 
 
 def _delete(r):
+    Dupes.forget(r)
+    for w in app_tables.photo_words.search(fave=r):
+        w.delete()
     for li in app_tables.list_items.search(fave=r):
         li.delete()
     ts = r["tabset"]
@@ -392,7 +440,7 @@ def preview_link(url):
     res = Classify.classify({"kind": info.get("kind"), "title": info.get("title"), "url": url, "text": info.get("description"),
                              "schema": info.get("schema"), "og_type": info.get("og_type"), "osm": info.get("osm"),
                              "site_name": info.get("site_name")}, Store.model_of(me))
-    same = app_tables.faves.get(owner=me, url_norm=Fetch.normalize_url(url))
+    same = Store.find_same(me, Fetch.normalize_url(url))
     return C.ok(page=info, sort=res, error=err, already=same.get_id() if same is not None else None)
 
 
@@ -418,7 +466,7 @@ def save_fave(fields):
 
 
 @anvil.server.callable(require_user=True)
-def save_photo_ocr(fave_id, ocr_text=None, found=None, ai=None, exif=None):
+def save_photo_ocr(fave_id, ocr_text=None, found=None, ai=None, exif=None, words=None):
     """After saving a picture: the text read from it (on-device OCR), bits found in that text (links, dates,
     phone numbers, addresses), the AI's notes when the person used their own key, and the photo's EXIF.
     Re-sorts unless the person already chose a category."""
@@ -427,7 +475,8 @@ def save_photo_ocr(fave_id, ocr_text=None, found=None, ai=None, exif=None):
         return C.fail("That fave isn't yours.")
     meta = dict(r["meta"] or {})
     if ocr_text is not None:
-        meta["ocr"] = C.text(ocr_text, 6000, multiline=True)
+        meta["ocr"] = C.text(ocr_text, 6000, multiline=True) or Shots.NO_TEXT
+        Shots.store_words(r, words)
     if isinstance(found, dict):
         meta["found"] = {k: [C.text(x, 200) for x in (v or [])[:8] if isinstance(x, str)] for k, v in found.items()
                          if k in ("urls", "emails", "phones", "dates", "times", "addresses", "handles", "prices")}
@@ -480,10 +529,18 @@ def tabsets():
     out = []
     for ts in app_tables.tabsets.search(tables.order_by("created", ascending=False), owner=me):
         rows = list(app_tables.faves.search(tabset=ts))
+        tabs = ts["tabs"] or []
+        ids = {r.get_id(): r for r in rows}
+        recent = sorted([t for t in tabs if t.get("last")], key=lambda t: -t["last"])[:10]
+        for t in recent:
+            if t.get("id") not in ids:
+                ids[t.get("id")] = C.row_by_id(app_tables.faves, t.get("id"))
         cats = {}
         for r in rows:
             cats[r["category"] or "other"] = cats.get(r["category"] or "other", 0) + 1
-        out.append({"id": ts.get_id(), "name": ts["name"], "created": C.iso(ts["created"]), "count": len(rows),
+        out.append({"id": ts.get_id(), "name": ts["name"], "created": C.iso(ts["created"]), "count": max(len(rows), len(tabs)), "urls": [t.get("u") for t in tabs if t.get("u")][:1000],
+                    "recent": [dict(Store.fave(ids[t["id"]], me, lists=[], slim=True), last=t["last"]) for t in recent
+                               if ids.get(t.get("id")) is not None and ids[t["id"]]["owner"] == me],
                     "cats": sorted(cats.items(), key=lambda kv: -kv[1])[:5],
                     "inbox": len([r for r in rows if r["status"] == "inbox"]),
                     "faves": [Store.fave(r, me, lists=[], slim=True) for r in rows[:200]]})
@@ -552,12 +609,12 @@ def import_items(items, source="import", group_name=None):
     ts = None
     if group_name:
         ts = app_tables.tabsets.add_row(owner=me, name=C.text(group_name, 80) or "Imported", count=0, created=C.now(), is_demo=False)
-    model = Store.model_of(me)
+    model, known = Store.model_of(me), Store.known_links(me)
     added = again = 0
     for it in items:
         if not isinstance(it, dict):
             continue
-        f = {k: it.get(k) for k in ("url", "title", "note", "lat", "lng", "address", "tags", "category", "kind", "event_at")}
+        f = {k: it.get(k) for k in ("url", "title", "note", "lat", "lng", "address", "tags", "category", "kind", "event_at", "reason")}
         if not (f.get("url") or f.get("lat") is not None or f.get("title")):
             continue
         f["status"] = "kept" if it.get("category") else "inbox"
@@ -574,7 +631,7 @@ def import_items(items, source="import", group_name=None):
             f["meta"] = meta
         if it.get("loved"):
             f["stage"] = "loved"
-        row, created = Store.create(me, f, source=C.text(source, 20) or "import", tabset=ts, model=model)
+        row, created = Store.create(me, f, source=C.text(source, 20) or "import", tabset=ts, model=model, known=known)
         added += created
         again += not created
     if ts is not None:
@@ -587,12 +644,18 @@ def import_items(items, source="import", group_name=None):
 @anvil.server.callable(require_user=True)
 def export_all():
     me = C.require_user()
+    lists = _brief_lists(me)
+    where = {}
+    for l in lists:
+        for li in app_tables.list_items.search(list=C.row_by_id(app_tables.lists, l["id"])):
+            if li["fave"] is not None:
+                where.setdefault(li["fave"].get_id(), []).append(l["id"])
     out = []
     for r in _my_rows(me):
-        d = Store.fave(r, me)
+        d = Store.fave(r, me, lists=where.get(r.get_id(), []))
         d["category_name"] = T.BY_ID.get(d["cat"], {}).get("name", "")
         out.append(d)
-    return {"faves": out, "lists": _brief_lists(me), "exported": C.iso(C.now())}
+    return {"faves": out, "lists": lists, "exported": C.iso(C.now())}
 
 
 # ------------------------------------------------------------------------------------------- prefs + learning
@@ -610,7 +673,7 @@ def set_prefs(home=None, settings=None):
             p["home"] = {"lat": lat, "lng": lng, "label": C.text(home.get("label"), 80) or "Home base"}
     if isinstance(settings, dict):
         s = dict(p["settings"] or {})
-        for k in ("radius_km", "units", "auto_keep", "events_classes", "ai_sort", "top_faves"):
+        for k in ("radius_km", "units", "auto_keep", "events_classes", "ai_sort", "top_faves", "monthly_links", "sunday_reads"):
             if k in settings:
                 s[k] = settings[k] if not isinstance(settings[k], str) else C.text(settings[k], 60)
         p["settings"] = s

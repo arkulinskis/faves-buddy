@@ -1,5 +1,42 @@
 allow_embedding: false
 db_schema:
+  lifetime_purchases:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      name: user
+      target: users
+      type: link_single
+    - admin_ui: {order: 1, width: 220}
+      name: email
+      type: string
+    - admin_ui: {order: 2, width: 110}
+      name: status
+      type: string
+    - admin_ui: {order: 3, width: 90}
+      name: amount
+      type: number
+    - admin_ui: {order: 4, width: 70}
+      name: currency
+      type: string
+    - admin_ui: {order: 5, width: 200}
+      name: session
+      type: string
+    - admin_ui: {order: 6, width: 200}
+      name: payment_intent
+      type: string
+    - admin_ui: {order: 7, width: 180}
+      name: created
+      type: datetime
+    - admin_ui: {order: 8, width: 180}
+      name: updated
+      type: datetime
+    - admin_ui: {order: 9, width: 220}
+      name: note
+      type: string
+    indexes: []
+    server: full
+    title: Lifetime purchases
   error_log:
     client: none
     columns:
@@ -313,6 +350,11 @@ db_schema:
         width: 200
       name: is_demo
       type: bool
+    - admin_ui:
+        order: 5
+        width: 200
+      name: guest
+      type: string
     indexes: []
     server: full
     title: List items
@@ -370,6 +412,21 @@ db_schema:
         width: 200
       name: is_demo
       type: bool
+    - admin_ui:
+        order: 10
+        width: 200
+      name: trip_token
+      type: string
+    - admin_ui:
+        order: 11
+        width: 200
+      name: trip_on
+      type: bool
+    - admin_ui:
+        order: 12
+        width: 200
+      name: trip_approve
+      type: bool
     indexes: []
     server: full
     title: Lists
@@ -417,6 +474,62 @@ db_schema:
     indexes: []
     server: full
     title: Members
+  merges:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: owner
+      target: users
+      type: link_single
+    - admin_ui:
+        order: 1
+        width: 200
+      name: keep
+      target: faves
+      type: link_single
+    - admin_ui:
+        order: 2
+        width: 200
+      name: gone
+      target: faves
+      type: link_multiple
+    - admin_ui:
+        order: 3
+        width: 200
+      name: before
+      type: simpleObject
+    - admin_ui:
+        order: 4
+        width: 200
+      name: created
+      type: datetime
+    indexes: []
+    server: full
+    title: Merges
+  photo_words:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: fave
+      target: faves
+      type: link_single
+    - admin_ui:
+        order: 1
+        width: 200
+      name: words
+      type: simpleObject
+    - admin_ui:
+        order: 2
+        width: 200
+      name: created
+      type: datetime
+    indexes: []
+    server: full
+    title: Photo words
   prefs:
     client: none
     columns:
@@ -483,9 +596,82 @@ db_schema:
         width: 200
       name: is_demo
       type: bool
+    - admin_ui:
+        order: 5
+        width: 200
+      name: tabs
+      type: simpleObject
     indexes: []
     server: full
     title: Tab sets
+  trip_adds:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: list
+      target: lists
+      type: link_single
+    - admin_ui:
+        order: 1
+        width: 200
+      name: name
+      type: string
+    - admin_ui:
+        order: 2
+        width: 200
+      name: guest
+      type: string
+    - admin_ui:
+        order: 3
+        width: 200
+      name: title
+      type: string
+    - admin_ui:
+        order: 4
+        width: 200
+      name: url
+      type: string
+    - admin_ui:
+        order: 5
+        width: 200
+      name: note
+      type: string
+    - admin_ui:
+        order: 6
+        width: 200
+      name: lat
+      type: number
+    - admin_ui:
+        order: 7
+        width: 200
+      name: lng
+      type: number
+    - admin_ui:
+        order: 8
+        width: 200
+      name: address
+      type: string
+    - admin_ui:
+        order: 9
+        width: 200
+      name: status
+      type: string
+    - admin_ui:
+        order: 10
+        width: 200
+      name: fave
+      target: faves
+      type: link_single
+    - admin_ui:
+        order: 11
+        width: 200
+      name: created
+      type: datetime
+    indexes: []
+    server: full
+    title: Trip adds
   users:
     client: none
     columns:
@@ -583,6 +769,8 @@ metadata:
 name: Faves Buddy
 native_deps:
   head_html: |
+    <link rel="stylesheet" href="_/theme/nd.css?v=5bbedab50d">
+    <script defer src="_/theme/nd-stage.js?v=e8e42a9000"></script>
     <script src="_/theme/legal-kit.js?v=b53ab41ec7"></script>
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/favesbuddy.json and run seo.py, not here) -->
     <link rel="canonical" href="https://favesbuddy.arkvital.com/">
@@ -653,7 +841,7 @@ native_deps:
     <!-- Prepsto feedback panel: every "Submit feedback" link and button opens it (it is the only feedback channel). No floating button, no cookies, nothing loads until it is opened. Codes: APP_MAKER/prepsto-links.json -->
     <script src="https://prepsto.com/_/theme/widget.js" data-prepsto="vef7qyr" data-button="false" data-label="Submit feedback" async></script>
     <link rel="stylesheet" href="_/theme/icons.css?v=65344ad6d0">
-    <link rel="stylesheet" href="_/theme/app.css?v=5fe5327ca7">
+    <link rel="stylesheet" href="_/theme/app.css?v=599ac82bf6">
     <script src="_/theme/app-kit.js?v=09bf12029d"></script>
     <script src="_/theme/fb-engine.js?v=3c49f2af3e"></script>
     <script src="_/theme/fb-map.js?v=30c74f4db6"></script>

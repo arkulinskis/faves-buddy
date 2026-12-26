@@ -26,6 +26,7 @@ from anvil.tables import app_tables
 from . import common as C
 from . import Classify
 from . import Fetch
+from . import Shots
 from . import Store
 from . import Taxonomy as T
 
@@ -181,17 +182,17 @@ def triage_save(items, group=None, drop_code=None):
     ts = None
     if items and group:
         ts = app_tables.tabsets.add_row(owner=me, name=C.text(group, 80) or "Tidied tabs", count=0, created=C.now(), is_demo=False)
-    model = Store.model_of(me)
+    model, known = Store.model_of(me), Store.known_links(me)
     saved = again = 0
     by_cat = {}
     for it in items:
         cat = it.get("category") if it.get("category") in T.BY_ID else None
         meta = it.get("meta") if isinstance(it.get("meta"), dict) else {}
-        f = {"url": it.get("url"), "title": it.get("title"), "note": it.get("note"), "meta": meta, "category": cat,
+        f = {"url": it.get("url"), "title": it.get("title"), "note": it.get("note"), "reason": it.get("reason"), "meta": meta, "category": cat,
              "status": "kept" if cat else "inbox", "enriched": bool(meta.get("description") or meta.get("schema")),
              "lat": it.get("lat"), "lng": it.get("lng"), "address": it.get("address"),
              "kind": "place" if it.get("kind") == "place" else None, "event_at": meta.get("startDate")}
-        row, created = Store.create(me, f, source="tidy", tabset=ts, model=model)
+        row, created = Store.create(me, f, source="tidy", tabset=ts, model=model, known=known)
         if not created and cat and row["category"] != cat:
             Store.confirm(row, cat)
             row.update(status="kept", updated=C.now())
@@ -263,10 +264,10 @@ def shot_save(fields):
              if k in ("urls", "emails", "phones", "dates", "times", "addresses", "handles", "prices")}
     raw_exif = f.get("exif")
     exif: dict = raw_exif if isinstance(raw_exif, dict) else {}
-    meta = {"ocr": C.text(f.get("ocr"), 6000, multiline=True), "found": found,
+    meta = {"ocr": C.text(f.get("ocr"), 6000, multiline=True) or (Shots.NO_TEXT if f.get("words") is not None else ""), "found": found,
             "exif": {k: exif[k] for k in ("taken", "camera") if exif.get(k)}}
     url = C.text(f.get("url"), 1000) or None
-    row, created = Store.create(me, {"title": C.text(f.get("title"), 200) or "Screenshot", "kind": "photo", "url": url,
+    row, created = Store.create(me, {"title": C.text(f.get("title"), 200) or "Screenshot", "reason": f.get("reason"), "kind": "photo", "url": url,
                                      "note": f.get("note"), "meta": meta, "category": cat, "status": "kept" if cat else "inbox",
                                      "lat": exif.get("lat"), "lng": exif.get("lng")}, source=C.text(f.get("source"), 20) or "screenshot")
     if created or not row["photo_key"]:
@@ -288,6 +289,8 @@ def shot_save(fields):
             row.update(status="kept", updated=C.now())
     elif not cat:
         Store.sort_row(row)
+    if created or not len(app_tables.photo_words.search(fave=row)):
+        Shots.store_words(row, f.get("words"))
     if drop is not None:
         drop.delete()
     _mark_seen(me, [f.get("fp")])

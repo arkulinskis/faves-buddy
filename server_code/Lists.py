@@ -38,7 +38,7 @@ def _list(lst, me=None, role=None, full=False):
     items = list(app_tables.list_items.search(tables.order_by("added", ascending=False), list=lst))
     d = {"id": lst.get_id(), "name": lst["name"], "emoji": lst["emoji"] or "⭐", "color": lst["color"] or COLORS[0],
          "description": lst["description"] or "", "public": bool(lst["is_public"]), "count": len(items),
-         "owner": C.name_of(lst["owner"]), "role": role, "updated": C.iso(lst["updated"]), "demo": bool(lst["is_demo"])}
+         "owner": C.public_name(lst["owner"]), "role": role, "updated": C.iso(lst["updated"]), "demo": bool(lst["is_demo"])}
     if role == "owner":
         d["token"] = lst["share_token"] if lst["is_public"] else None
     if full:
@@ -48,11 +48,11 @@ def _list(lst, me=None, role=None, full=False):
             if f is None:
                 continue
             fd = Store.fave(f, me, lists=[], slim=True)
-            fd["added_by"] = C.name_of(li["added_by"]) if li["added_by"] is not None and li["added_by"] != me else None
+            fd["added_by"] = C.public_name(li["added_by"]) if li["added_by"] is not None and li["added_by"] != me else None
             fd["can_remove"] = role in ("owner", "editor") or (me is not None and li["added_by"] == me)
             fd["item_id"] = li.get_id()
             d["items"].append(fd)
-        d["members"] = [{"id": m.get_id(), "name": C.name_of(m["user"]) if m["user"] is not None else None,
+        d["members"] = [{"id": m.get_id(), "name": C.public_name(m["user"]) if m["user"] is not None else None,
                          "email": m["email"] if role == "owner" or (me is not None and m["user"] == me) else None,
                          "role": m["role"], "joined": m["user"] is not None, "me": me is not None and m["user"] == me}
                         for m in app_tables.members.search(list=lst)]
@@ -141,7 +141,7 @@ def list_add(list_id, fave_ids):
     n = 0
     for fid in (fave_ids or [])[:200]:
         fv = C.row_by_id(app_tables.faves, fid)
-        if fv is not None and fv["owner"] == me and app_tables.list_items.get(list=lst, fave=fv) is None:
+        if fv is not None and fv["owner"] == me and Store.item_of(lst, fv) is None:
             Store._add_to_list(me, fv, lst.get_id())
             n += 1
     return C.ok(added=n)
@@ -155,7 +155,7 @@ def list_remove(list_id, fave_id):
     role = Store.role(me, lst)
     if lst is None or fv is None or role is None:
         return C.ok()
-    li = app_tables.list_items.get(list=lst, fave=fv)
+    li = Store.item_of(lst, fv)
     if li is None:
         return C.ok()
     if role not in ("owner", "editor") and li["added_by"] != me:
@@ -257,12 +257,12 @@ def copy_shared(token, fave_id):
     me = C.require_user()
     lst = app_tables.lists.get(share_token=C.text(token, 40), is_public=True) if token else None
     fv = C.row_by_id(app_tables.faves, fave_id)
-    if lst is None or fv is None or app_tables.list_items.get(list=lst, fave=fv) is None:
+    if lst is None or fv is None or Store.item_of(lst, fv) is None:
         return C.fail("That isn't on this shared list any more.")
     f = {"url": fv["url"], "title": fv["title"], "lat": fv["lat"], "lng": fv["lng"], "address": fv["address"], "osm": fv["osm"],
          "kind": fv["kind"], "tags": fv["tags"], "event_at": C.iso(fv["event_at"]), "enriched": True,
          "meta": {k: v for k, v in (fv["meta"] or {}).items() if k in ("description", "image", "site_name", "og_type", "schema", "read_min")},
-         "note": "From %s's list \"%s\"" % (C.name_of(lst["owner"]), lst["name"])}
+         "note": "From %s's list \"%s\"" % (C.public_name(lst["owner"]), lst["name"])}
     row, created = Store.create(me, f, source="shared")
     if created and fv["photo"] is not None:
         row.update(photo=fv["photo"], photo_key=Store.token(28))
@@ -274,13 +274,13 @@ def copy_member_item(list_id, fave_id):
     """Save someone else's fave from a list shared with you into your own collection."""
     me, lst, role = _get(list_id)
     fv = C.row_by_id(app_tables.faves, fave_id)
-    if lst is None or fv is None or app_tables.list_items.get(list=lst, fave=fv) is None:
+    if lst is None or fv is None or Store.item_of(lst, fv) is None:
         return C.fail("That isn't on this list any more.")
     if fv["owner"] == me:
         return C.ok(fave=Store.fave(fv, me, slim=True), created=False)
     f = {"url": fv["url"], "title": fv["title"], "lat": fv["lat"], "lng": fv["lng"], "address": fv["address"], "osm": fv["osm"],
          "kind": fv["kind"], "tags": fv["tags"], "event_at": C.iso(fv["event_at"]), "enriched": True,
          "meta": {k: v for k, v in (fv["meta"] or {}).items() if k in ("description", "image", "site_name", "og_type", "schema", "read_min")},
-         "note": "From %s's list \"%s\"" % (C.name_of(lst["owner"]), lst["name"])}
+         "note": "From %s's list \"%s\"" % (C.public_name(lst["owner"]), lst["name"])}
     row, created = Store.create(me, f, source="shared")
     return C.ok(fave=Store.fave(row, me, slim=True), created=created)

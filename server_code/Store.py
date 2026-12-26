@@ -30,7 +30,7 @@ MAX_PHOTO = 3 * 1024 * 1024
 META_KEYS = ("description", "image", "site_name", "og_type", "schema", "lang", "read_min", "address", "startDate", "endDate",
              "priceRange", "servesCuisine", "recipeYield", "totalTime", "entity", "ocr", "ai", "found", "exif", "final_url",
              "fetch_error", "selection", "favicon", "tags_edited", "fetched", "osm_ref", "suggested_by", "country", "wiki", "ai_sort",
-             "link", "revisited")
+             "link", "revisited", "reason", "archive", "back", "author", "author_org", "published")
 
 
 def token(n=24):
@@ -68,7 +68,7 @@ def photo_url(row):
 def info_of(row):
     m = row["meta"] or {}
     return {"kind": row["kind"], "title": row["title"] or "", "url": row["url"] or "", "text": m.get("description") or "",
-            "note": row["note"] or "", "ocr": m.get("ocr") or "", "schema": m.get("schema") or [], "og_type": m.get("og_type") or "",
+            "note": " ".join(x for x in (m.get("reason"), row["note"]) if x), "ocr": m.get("ocr") or "", "schema": m.get("schema") or [], "og_type": m.get("og_type") or "",
             "osm": row["osm"] or {}, "site_name": m.get("site_name") or "", "when": row["event_at"] is not None}
 
 
@@ -167,7 +167,8 @@ def clean_meta(meta):
 
 def find_same(owner, url_norm=None, title=None, lat=None, lng=None):
     if url_norm:
-        return app_tables.faves.get(owner=owner, url_norm=url_norm)
+        rows = app_tables.faves.search(tables.order_by("created"), owner=owner, url_norm=url_norm)
+        return next((r for r in rows if r["status"] != "archived"), rows[0] if len(rows) else None)
     if title and lat is not None:
         for r in app_tables.faves.search(owner=owner, title=title):
             if r["lat"] is not None and lng is not None and abs(r["lat"] - lat) < 0.0005 and abs(r["lng"] - lng) < 0.0007:
@@ -175,8 +176,44 @@ def find_same(owner, url_norm=None, title=None, lat=None, lng=None):
     return None
 
 
-def create(owner, f, source="app", tabset=None, model=None, enrich_now=False):
-    """Save one thing. Returns (row, created). The same link or place saved again bumps the existing one."""
+def create(owner, f, source="app", tabset=None, model=None, enrich_now=False, known=None):
+    """Save one thing. Returns (row, created). The same link or place saved again bumps the existing one.
+    The row itself is written in one transaction, so two browsers saving the same page at the same moment make one
+    fave; reading the page (enrich_now) happens after it. known: {url_norm: row} of everything this person has, for
+    big batches (Store.known_links), so 1,000 tabs don't mean 1,000 look-ups."""
+    if known is not None:
+        row, created, _ = _write(owner, f, source, tabset, model, known, False)
+        return row, created
+    row, created, read_it = _write_tx(owner, f, source, tabset, model, enrich_now)
+    if created and read_it:
+        enrich(row, model=model)  # reads the page and sorts with what it says
+        _choose(row, f or {})
+    return row, created
+
+
+def known_links(owner):
+    out = {}
+    for r in app_tables.faves.search(tables.order_by("created", ascending=False), owner=owner):
+        if r["url_norm"] and (r["status"] != "archived" or r["url_norm"] not in out):
+            out[r["url_norm"]] = r
+    return out
+
+
+@tables.in_transaction
+def _write_tx(owner, f, source, tabset, model, enrich_now):
+    return _write(owner, f, source, tabset, model, None, enrich_now)
+
+
+def _choose(row, f):
+    """The person picked a category while saving: file it there (that teaches the sorter)."""
+    cat = f.get("category")
+    if cat in T.BY_ID and cat != "other":
+        confirm(row, cat)
+        if row["status"] == "inbox" and f.get("status") is None:
+            row["status"] = "kept"
+
+
+def _write(owner, f, source, tabset, model, known, enrich_now):
     f = f or {}
     url = C.text(f.get("url"), 1000)
     if url and not re.match(r"^https?://", url, re.I):
@@ -188,6 +225,9 @@ def create(owner, f, source="app", tabset=None, model=None, enrich_now=False):
     title = C.text(f.get("title"), 200)
     note = C.text(f.get("note"), 4000, multiline=True)
     meta = clean_meta(f.get("meta"))
+    reason = C.text(f.get("reason") or meta.get("reason"), 140)
+    if reason:
+        meta["reason"] = reason
     osm = Fetch.slim_tags(f.get("osm")) if isinstance(f.get("osm"), dict) else {}
     kind = f.get("kind") if f.get("kind") in KINDS else None
     if url and Fetch.is_maps_url(url):
@@ -199,16 +239,24 @@ def create(owner, f, source="app", tabset=None, model=None, enrich_now=False):
     if not kind:
         kind = "link" if url else ("place" if lat is not None else "note")
 
-    same = find_same(owner, norm or None, title if kind == "place" else None, lat, lng)
+    if known is not None and norm:
+        same = known.get(norm)
+    else:
+        same = find_same(owner, norm or None, title if kind == "place" else None, lat, lng)
     if same is not None:
         upd = {"saves": (same["saves"] or 1) + 1, "updated": C.now()}
         if note and note not in (same["note"] or ""):
             upd["note"] = ((same["note"] or "") + "\n\n" + note).strip()[:4000]
+        if reason and reason != reason_of(same):
+            m = dict(same["meta"] or {})
+            old = m.get("reason")
+            m["reason"] = C.text(old + " / " + reason, 140) if old and len(old) + len(reason) < 130 else reason
+            upd["meta"] = m
         if same["status"] == "archived":
             upd["status"] = "inbox"
         same.update(**upd)
         _add_to_list(owner, same, f.get("list_id"))
-        return same, False
+        return same, False, False
 
     status = f.get("status") if f.get("status") in STATUSES else "inbox"
     created = _past(f.get("created"))
@@ -225,27 +273,34 @@ def create(owner, f, source="app", tabset=None, model=None, enrich_now=False):
         opened_at=None, created=created or C.now(), updated=C.now(), is_demo=bool(f.get("is_demo")), is_sample=bool(f.get("is_sample")))
     if f.get("tags"):
         row["meta"] = dict(row["meta"] or {}, tags_edited=True)
-    if enrich_now and needs:
-        enrich(row, model=model)
-    else:
+    read_it = bool(needs and enrich_now)
+    if not read_it:
         sort_row(row, model)
-    cat = f.get("category")
-    if cat in T.BY_ID and cat != "other":
-        confirm(row, cat)
-        if status == "inbox" and f.get("status") is None:
-            row["status"] = "kept"
+        _choose(row, f)
     _add_to_list(owner, row, f.get("list_id"))
-    return row, True
+    if known is not None and norm:
+        known[norm] = row
+    return row, True, read_it
 
 
-def _add_to_list(user, fave, list_id):
+def reason_of(row):
+    return (row["meta"] or {}).get("reason") or ""
+
+
+def item_of(lst, fave):
+    """The row that puts this fave on this list, or None."""
+    rows = app_tables.list_items.search(list=lst, fave=fave)
+    return rows[0] if len(rows) else None
+
+
+def _add_to_list(user, fave, list_id, guest=None):
     if not list_id:
         return
     lst = C.row_by_id(app_tables.lists, list_id)
     if lst is None or role(user, lst) not in ("owner", "editor"):
         return
-    if app_tables.list_items.get(list=lst, fave=fave) is None:
-        app_tables.list_items.add_row(list=lst, fave=fave, added_by=user, added=C.now(), is_demo=bool(fave["is_demo"]))
+    if not len(app_tables.list_items.search(list=lst, fave=fave)):
+        app_tables.list_items.add_row(list=lst, fave=fave, added_by=user, added=C.now(), is_demo=bool(fave["is_demo"]), guest=guest)
         lst["updated"] = C.now()
 
 
@@ -279,7 +334,7 @@ def enrich(row, model=None):
         page = {}
     upd = {}
     for k in ("description", "image", "site_name", "og_type", "schema", "lang", "read_min", "startDate", "endDate", "priceRange",
-              "servesCuisine", "recipeYield", "totalTime", "entity", "final_url"):
+              "servesCuisine", "recipeYield", "totalTime", "entity", "final_url", "author", "author_org", "published"):
         if page.get(k) not in (None, "", []) and not meta.get(k):
             meta[k] = page[k]
     t = row["title"] or ""
@@ -376,10 +431,13 @@ def fave(row, me=None, lists=None, slim=False):
          "photo": bool(row["photo_key"]), "event_at": C.iso(row["event_at"]), "created": C.iso(row["created"]),
          "saves": row["saves"] or 1, "mine": mine, "sample": bool(row["is_sample"]), "demo": bool(row["is_demo"]),
          "desc": (m.get("description") or "")[:240], "read_min": m.get("read_min") or 0, "enriched": bool(row["enriched"]),
+         "reason": m.get("reason") or "", "back": m.get("back") or "",
+         "archive_url": (m.get("archive") or {}).get("url") if isinstance(m.get("archive"), dict) else None,
+         "archive_at": (m.get("archive") or {}).get("at") if isinstance(m.get("archive"), dict) else None,
          "link_state": (m.get("link") or {}).get("state") if isinstance(m.get("link"), dict) else None,
          "osm": {k: v for k, v in (row["osm"] or {}).items() if k in OSM_SHOW}}
     if not mine:
-        d["owner"] = C.name_of(row["owner"])
+        d["owner"] = C.public_name(row["owner"])
     if slim:
         return d
     d.update({"note": row["note"] or "", "reasons": row["reasons"] or [], "suggested": row["suggested"], "source": row["source"],
@@ -389,7 +447,7 @@ def fave(row, me=None, lists=None, slim=False):
               "tabset_name": row["tabset"]["name"] if row["tabset"] is not None else None,
               "meta": {k: m.get(k) for k in ("site_name", "og_type", "schema", "lang", "startDate", "endDate", "priceRange",
                                               "servesCuisine", "recipeYield", "totalTime", "entity", "ocr", "ai", "found", "exif",
-                                              "fetch_error", "selection", "ai_sort", "link") if m.get(k)}})
+                                              "fetch_error", "selection", "ai_sort", "link", "archive", "author", "author_org", "published") if m.get(k)}})
     if lists is not None:
         d["lists"] = lists
     elif me is not None:

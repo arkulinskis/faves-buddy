@@ -15,6 +15,7 @@ import anvil.tables.query as q
 from anvil.tables import app_tables
 
 from . import common as C
+from . import Dupes
 from . import Store
 from . import Taxonomy as T
 
@@ -42,6 +43,8 @@ def _shared_row(token):
     if not token or not re.match(r"^[A-Za-z0-9_-]+$", token):
         return None
     row = app_tables.faves.get(share_token=token)
+    if row is not None and row["status"] == "merged":
+        row = Dupes.kept_for(row)  # merged with a copy of the same page: the link keeps working
     if row is None or row["owner"] is None or row["status"] == "drop":
         return None
     return row
@@ -54,7 +57,7 @@ def _yours(me, row):
     if row["owner"] == me:
         return row
     if row["url_norm"]:
-        mine = app_tables.faves.get(owner=me, url_norm=row["url_norm"])
+        mine = Store.find_same(me, row["url_norm"])
         if mine is not None:
             return mine
     if row["lat"] is not None:
@@ -75,7 +78,7 @@ def shared_fave(token):
     d = Store.fave(row, None, slim=True)
     for k in ("mine", "sample", "demo", "conf", "enriched", "saves", "tags", "status", "stage", "rating"):
         d.pop(k, None)
-    d["owner"] = C.name_of(row["owner"])
+    d["owner"] = C.public_name(row["owner"])
     yours = _yours(me, row)
     return C.ok(fave=d, signed_in=me is not None, own=me is not None and row["owner"] == me,
                 yours=yours.get_id() if yours is not None else None, cats=T.public())
@@ -94,7 +97,7 @@ def copy_shared_fave(token):
     f = {"url": fv["url"], "title": fv["title"], "lat": fv["lat"], "lng": fv["lng"], "address": fv["address"], "osm": fv["osm"],
          "kind": fv["kind"], "event_at": C.iso(fv["event_at"]), "enriched": True,
          "meta": {k: v for k, v in (fv["meta"] or {}).items() if k in ("description", "image", "site_name", "og_type", "schema", "read_min")},
-         "note": "Shared with you by %s" % C.name_of(fv["owner"])}
+         "note": "Shared with you by %s" % C.public_name(fv["owner"])}
     row, created = Store.create(me, f, source="fave-link")
     if created and fv["photo"] is not None:
         row.update(photo=fv["photo"], photo_key=Store.token(28))

@@ -12,6 +12,7 @@ except a few real, stable pages (Paul Graham's essay, a Wikipedia article, a Git
 """
 import datetime as dt
 
+import anvil.tables as tables
 from anvil.tables import app_tables
 
 from . import common as C
@@ -172,6 +173,13 @@ def state():
 
 def ensure_loaded():
     """Called from the public callables (landing page, shared links): loads the demo once, unless an admin removed it."""
+    if state() == "never":
+        _first_load()
+
+
+@tables.in_transaction
+def _first_load():
+    """Two first visitors at the same moment load the demo once."""
     if state() == "never":
         load()
 

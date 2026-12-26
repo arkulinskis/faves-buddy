@@ -183,6 +183,37 @@ def _clean(s, n=300):
     return s[:n]
 
 
+def _ld_people(v):
+    """schema.org author -> ("Jane Doe; Sam Roe", is it an organisation). Only names the page itself gives."""
+    names, org = [], False
+    for a in (v if isinstance(v, list) else [v])[:20]:
+        if isinstance(a, dict):
+            t = a.get("@type")
+            org = org or "Organization" in str(t)
+            a = a.get("name")
+        if isinstance(a, str) and _person(a):
+            names.append(_person(a))
+    return "; ".join(names), org
+
+
+def _person(s):
+    s = _clean(re.sub(r"^\s*by\s+", "", s or "", flags=re.I), 80)
+    return "" if (not s or "://" in s or "@" in s or s.lower() in ("admin", "administrator", "editor", "staff", "unknown", "author")) else s
+
+
+def _published(s):
+    """A page's own publication date -> YYYY-MM-DD (or YYYY-MM / YYYY when that is all it gives). Never guessed."""
+    m = re.match(r"^\s*((?:19|20)\d\d)(?:[-/](\d{1,2})(?:[-/](\d{1,2}))?)?", s or "")
+    if not m:
+        return ""
+    parts = [m.group(1)]
+    if m.group(2) and 1 <= int(m.group(2)) <= 12:
+        parts.append("%02d" % int(m.group(2)))
+        if m.group(3) and 1 <= int(m.group(3)) <= 31:
+            parts.append("%02d" % int(m.group(3)))
+    return "-".join(parts)
+
+
 def _walk_ld(node, out):
     if isinstance(node, list):
         for x in node:
@@ -216,6 +247,12 @@ def _walk_ld(node, out):
             if node.get(k) and k not in main:
                 v = node.get(k)
                 main[k] = v if isinstance(v, str) else ", ".join(str(x) for x in v) if isinstance(v, list) else str(v)
+        if any(isinstance(x, str) and re.search(r"Article|Posting|Report|Video|Book|WebPage|Course|Dataset|CreativeWork|Movie|Podcast", x) for x in types):
+            names, org = _ld_people(node.get("author"))
+            if names and "author" not in main:
+                main["author"], main["author_org"] = names, org
+            if isinstance(node.get("datePublished"), str) and "published" not in main:
+                main["published"] = node["datePublished"]
         loc = node.get("location")
         if isinstance(loc, dict):
             _walk_ld(loc, out)
@@ -281,6 +318,16 @@ def parse_html(html, url=""):
     for k in ("address", "startDate", "endDate", "priceRange", "servesCuisine", "recipeYield", "totalTime"):
         if main.get(k):
             out[k] = _clean(main[k], 160)
+    author = main.get("author") or next((_person(meta[k]) for k in ("citation_author", "author", "article:author", "parsely-author", "dc.creator")
+                                         if _person(meta.get(k))), "")
+    if author:
+        out["author"] = _clean(author, 400)
+        out["author_org"] = bool(main.get("author") and main.get("author_org"))
+    pub = _published(main.get("published")) or next((_published(meta[k]) for k in (
+        "article:published_time", "citation_publication_date", "citation_date", "datepublished", "dc.date", "date", "parsely-pub-date")
+        if _published(meta.get(k))), "")
+    if pub:
+        out["published"] = pub
     if main.get("name"):
         out["entity"] = _clean(main["name"], 160)
     return out
