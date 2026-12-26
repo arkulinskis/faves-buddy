@@ -80,9 +80,10 @@
     ok(!vis($('.nd-fb-next')), 'home: the card steps aside while searching');
     type(ask(), 'idea: a picnic in the rain');
     await sleep(1200);
-    await click('Save it as a note');
+    await click('Save it as an idea');
     await until(() => /to your inbox as/i.test(document.body.textContent), 'quick add toast');
-    ok(ask().value === '', 'home: what you typed becomes an idea in the inbox');
+    await until(() => ask().value === '', 'the field empties');
+    ok(true, 'home: what you typed becomes an idea in the inbox');
     type(ask(), 'https://en.wikipedia.org/wiki/Cat');
     const why = await until(() => $$('.nd-fb-paste input').find(vis), 'the reason line for a link');
     type(why, 'zebra reason for the flow test');

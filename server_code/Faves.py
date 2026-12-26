@@ -538,7 +538,7 @@ def tabsets():
         cats = {}
         for r in rows:
             cats[r["category"] or "other"] = cats.get(r["category"] or "other", 0) + 1
-        out.append({"id": ts.get_id(), "name": ts["name"], "created": C.iso(ts["created"]), "count": max(len(rows), len(tabs)), "urls": [t.get("u") for t in tabs if t.get("u")][:1000],
+        out.append({"id": ts.get_id(), "name": ts["name"], "created": C.iso(ts["created"]), "count": max(len(rows), len(tabs)), "urls": [t.get("u") for t in tabs if t.get("u")],
                     "recent": [dict(Store.fave(ids[t["id"]], me, lists=[], slim=True), last=t["last"]) for t in recent
                                if ids.get(t.get("id")) is not None and ids[t["id"]]["owner"] == me],
                     "cats": sorted(cats.items(), key=lambda kv: -kv[1])[:5],

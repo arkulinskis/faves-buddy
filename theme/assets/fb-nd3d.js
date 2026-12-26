@@ -51,7 +51,7 @@
     x.textAlign = 'center'; x.textBaseline = 'middle';
     x.font = Math.round(H * (thing[3] === 'tab' ? .3 : .26)) + 'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
     x.fillStyle = '#1D1B20'; x.fillText(thing[1], W / 2, H * (thing[3] === 'tab' ? .44 : .3));
-    var size = Math.round(k * .092); x.font = '600 ' + size + 'px Roboto, Arial, sans-serif';
+    var size = Math.round(k * (thing[3] === 'tab' ? .115 : .1)); x.font = '600 ' + size + 'px Roboto, Arial, sans-serif';
     var words = thing[2].split(' '), lines = [''], i;
     for (i = 0; i < words.length; i++) { var t = (lines[lines.length - 1] + ' ' + words[i]).trim(); if (x.measureText(t).width > W * .88 && lines[lines.length - 1]) lines.push(words[i]); else lines[lines.length - 1] = t; }
     lines.slice(0, 3).forEach(function (l, n) { x.fillText(l, W / 2, H * (thing[3] === 'tab' ? .74 : .68) + n * size * 1.15); });
@@ -104,7 +104,7 @@
       var CW = 6.3, CH = 2.9, CD = 2.1, dw = 1.96, dh = 1.28;
       var body = new T.Mesh(slab(T, CW, CH, CD, .16), wood); body.position.set(0, CH / 2, 0); desk.add(body);
       var top = new T.Mesh(slab(T, CW + .3, .16, CD + .3, .07), new T.MeshLambertMaterial({ color: '#7A62B8' })); top.position.set(0, CH + .07, .15); desk.add(top);
-      var floor = new T.Mesh(new T.CircleGeometry(5.6, 48), new T.MeshBasicMaterial({ color: '#2B2636' })); floor.rotation.x = -Math.PI / 2; floor.scale.y = .42; floor.position.set(0, -.02, .4); desk.add(floor);
+      var floor = new T.Mesh(new T.CircleGeometry(4.1, 48), new T.MeshBasicMaterial({ color: '#2B2636' })); floor.rotation.x = -Math.PI / 2; floor.scale.y = .4; floor.position.set(0, -.02, -.4); desk.add(floor);
       DRAWERS.forEach(function (d, i) {
         var g = new T.Group(), col = i % 3, row = i < 3 ? 1 : 0;
         g.position.set((col - 1) * (dw + .08), .13 + dh / 2 + row * (dh + .08), 0); desk.add(g);

@@ -146,6 +146,8 @@ async function bankrupt(scope, close) {
     await step({ phase: 'look' });
     const p = await plan(scope, close);
     if (!p.go.length) return { ok: false, error: 'No tabs to save here.' };
+    const later = Math.max(0, p.go.length - 1500);  // one set holds 1,500 tabs; the rest stay open for the next click
+    p.go = p.go.slice(0, 1500);
     const d = new Date(), wins = [...new Set(p.go.map((t) => t.windowId))];
     const name = (scope === 'window' ? 'Window' : 'All my tabs') + ' · ' + d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
     const items = p.go.map((t) => ({ url: t.url, title: t.title, last: Math.round(t.active ? Date.now() : t.lastAccessed || 0), win: wins.indexOf(t.windowId),
@@ -153,10 +155,10 @@ async function bankrupt(scope, close) {
     // a copy in this browser first: whatever happens next, the addresses are not lost
     await set({ lastset: { at: Date.now(), name, tabs: items.map((i) => ({ url: i.url, win: i.win, last: i.last })) } });
     let id = null, added = 0, again = 0;
-    for (let i = 0; i < items.length; i += 100) {
+    for (let i = 0; i < items.length; i += 50) {
       await step({ phase: 'save', done: i, total: items.length });
       let r = null;
-      for (let go = 0; go < 3 && !(r && r.ok); go++) { if (go) await pause(1500); r = await call('save_set', { items: items.slice(i, i + 100), group: name, id }); if (r.notConnected) break; }
+      for (let go = 0; go < 3 && !(r && r.ok); go++) { if (go) await pause(1500); r = await call('save_set', { items: items.slice(i, i + 50), group: name, id }); if (r.notConnected) break; }
       if (!r.ok) return { ok: false, error: r.error + (i ? ' ' + i + ' tabs were saved.' : '') + ' Nothing was closed.' };
       id = r.id; added += r.added || 0; again += r.again || 0;
     }
@@ -164,7 +166,7 @@ async function bankrupt(scope, close) {
     const sure = await call('check_set', { id });
     if (!sure.ok) return { ok: false, error: 'Saved, but Faves Buddy didn\'t confirm it. Nothing was closed.' };
     const there = new Set(sure.urls);
-    const out = { ok: true, id, name, added, again, total: items.length, confirmed: items.filter((i) => there.has(i.url)).length, closed: 0, stay: p.stay };
+    const out = { ok: true, id, name, added, again, total: items.length, confirmed: items.filter((i) => there.has(i.url)).length, closed: 0, later, stay: p.stay };
     if (close) {
       const was = new Map(p.go.map((t) => [t.id, t.url])), now = await chrome.tabs.query({});
       const ids = now.filter((t) => was.get(t.id) === t.url && there.has(t.url) && !t.pinned && !t.audible).map((t) => t.id);

@@ -139,7 +139,8 @@ def _do(me, action, d):
         ts = C.row_by_id(app_tables.tabsets, d.get("id"))
         if ts is None or ts["owner"] != me:
             return {"ok": False, "error": "That tab set isn't there any more."}
-        return {"ok": True, "urls": [t["u"] for t in ts["tabs"] or [] if _still(me, t)], "name": ts["name"]}
+        there = _there(me, ts)
+        return {"ok": True, "urls": [t["u"] for t in ts["tabs"] or [] if t.get("id") in there], "name": ts["name"]}
     if action == "set_category":
         row = C.row_by_id(app_tables.faves, d.get("id"))
         if row is None or row["owner"] != me:
@@ -181,9 +182,13 @@ def _tab(i, row):
     return {"u": C.text(i.get("url"), 2000), "t": C.text(i.get("title"), 160), "last": num(i.get("last")), "w": num(i.get("win")), "id": row.get_id()}
 
 
-def _still(me, t):
-    r = C.row_by_id(app_tables.faves, t.get("id"))
-    return r is not None and r["owner"] == me
+def _there(me, ts):
+    """The ids of this set's faves that really are in the table, read in one go (1,500 single look-ups take too long)."""
+    want = set(t.get("id") for t in ts["tabs"] or [])
+    got = set(r.get_id() for r in app_tables.faves.search(owner=me, tabset=ts))
+    if want - got:   # saved before, so they belong to an older set or to none
+        got |= set(r.get_id() for r in app_tables.faves.search(owner=me))
+    return want & got
 
 
 def _save_set(me, d):

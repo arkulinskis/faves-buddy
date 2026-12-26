@@ -84,12 +84,33 @@
     });
     return tessP;
   }
+  function sure(r) { return (r && r.data && r.data.words || []).filter(function (w) { return w.confidence > 60 && /[A-Za-zÀ-ÿ]{3,}/.test(w.text || ''); }).length; }
+  /* The nearly white parts as black on white (captions written over a photo). */
+  function brightOnly(src, wh) {
+    return new Promise(function (ok, no) {
+      var i = new Image(); i.crossOrigin = 'anonymous'; i.onerror = no;
+      i.onload = function () {
+        try {
+          var c = document.createElement('canvas'); c.width = wh[0]; c.height = wh[1];
+          var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0);
+          var d = x.getImageData(0, 0, c.width, c.height), p = d.data, n;
+          for (n = 0; n < p.length; n += 4) p[n] = p[n + 1] = p[n + 2] = Math.min(p[n], p[n + 1], p[n + 2]) > 205 ? 0 : 255;
+          x.putImageData(d, 0, 0); ok(c.toDataURL('image/png'));
+        } catch (e) { no(e); }
+      };
+      i.src = src;
+    });
+  }
   /* The text of a picture, and where each word is on it: {text, words: {w, h, b: [[word, x, y, w, h], ...]}}. */
   media.read = function (src, onProgress) {
     var size = new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok([i.naturalWidth, i.naturalHeight]); }; i.onerror = function () { no(Object.assign(new Error('That picture couldn\'t be opened.'), { uiApi: true })); }; i.src = src; });
     return size.then(function (wh) {
       return loadTess().then(function (T) {
-        return T.recognize(src, 'eng+fra', { logger: function (m) { if (onProgress && m && m.progress != null) onProgress(m.status, m.progress); } });
+        var once = function (s) { return T.recognize(s, 'eng+fra', { logger: function (m) { if (onProgress && m && m.progress != null) onProgress(m.status, m.progress); } }); };
+        return once(src).then(function (r) {
+          if (sure(r) >= 4) return r;
+          return brightOnly(src, wh).then(once).then(function (r2) { return sure(r2) > sure(r) ? r2 : r; }, function () { return r; });   // hardly a word: white letters on a photo?
+        });
       }).then(function (r) {
         var d = r && r.data || {}, text = (d.text || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim(), b = [];
         (d.words || []).forEach(function (w) {

@@ -2,7 +2,7 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import LandingTemplate
-from ... import fb, state
+from ... import fb, lifetime, state
 
 # The short pitch and the step-by-step how-to (APP_MAKER/youtube/watch_both.py), the two frames in the Watch section.
 YT_VIDEO = "lldKctiGgiI"
@@ -24,6 +24,9 @@ class Landing(LandingTemplate):
         lists = d.get("lists") or []
         self.peek.visible = bool(lists)
         self.peek_panel.items = lists
+        s = lifetime.status()
+        self.price.visible = bool(s.get("gate"))   # said only where it can really be bought
+        self.dom_nodes["price_text"].textContent = "$%s" % (s.get("price") or 19)
 
     def play_click(self, event):
         """Swap the pitch video's cover for YouTube's privacy-enhanced player only when it's pressed."""

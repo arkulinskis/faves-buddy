@@ -237,6 +237,7 @@ class Home(HomeTemplate):
         if link:
             state.set_attr(self.preview_link, "href", router.href("add", "link", self.search_box.text.strip()))
             return
+        self.note_button.text = "Save it as an idea" if re.match(r"^\s*idea\s*:", self.search_box.text or "", re.I) else "Save it as a note"
         self._qtimer = window.setTimeout(self._search_now, 300)
 
     def _search_now(self):

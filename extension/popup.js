@@ -39,7 +39,7 @@ async function drawAll(msg) {
   box.innerHTML = '<b>' + (pl.n ? nt(pl.n) + (scope === 'all' && pl.windows > 1 ? ' in ' + pl.windows + ' windows' : '') : 'No tabs to close here') + '</b>' + (msg || '') +
     '<p class="muted">Saves them, checks that Faves Buddy has every one, then closes them. They come back in one click.' + (stay.length ? ' These stay open: ' + stay.join(', ') + '.' : '') + '</p>' +
     (pl.windows > 1 || scope === 'window' ? '<label class="chk"><input type="checkbox" id="onlywin"' + (scope === 'window' ? ' checked' : '') + '> Only this window</label>' : '') +
-    '<label class="chk"><input type="checkbox" id="forms"' + (pl.forms ? ' checked' : '') + '> Leave tabs with half-filled forms open <span class="muted">(Chrome asks you for permission to look)</span></label>' +
+    '<label class="chk"><input type="checkbox" id="forms"' + (pl.forms ? ' checked' : '') + '><span>Leave tabs with half-filled forms open (Chrome asks you for permission to look)</span></label>' +
     '<button class="primary big" id="bankrupt"' + (pl.n && !pl.working ? '' : ' disabled') + '>' + (pl.working ? 'Saving…' : 'Save and close ' + nt(pl.n || 0)) + '</button>' +
     '<button class="link" id="onlysave"' + (pl.n && !pl.working ? '' : ' disabled') + '>Only save them, keep them open</button>';
 }
@@ -54,7 +54,7 @@ async function runAll(close) {
   clearInterval(watch);
   if (!r.ok) return drawAll('<div class="err">' + esc(r.error || 'That didn\'t work.') + '</div>');
   $('#all').innerHTML = '<div class="ok">✓ ' + nt(r.confirmed) + ' saved' + (close ? ', ' + r.closed + ' closed' : '') + '</div><p class="muted">' +
-    (r.again ? r.again + ' of them you had already. ' : '') + 'They are in “' + esc(r.name) + '”, sorted in your inbox.</p><button class="big" data-set="' + esc(r.id) + '" data-how="all">Bring them back</button>';
+    (r.again ? r.again + ' of them you had already. ' : '') + (r.later ? 'One set holds 1,500 tabs, so ' + nt(r.later) + ' stayed open. Click again for those. ' : '') + 'They are in “' + esc(r.name) + '”, sorted in your inbox.</p><button class="big" data-set="' + esc(r.id) + '" data-how="all">Bring them back</button>';
 }
 
 function savedView(r, what) {
