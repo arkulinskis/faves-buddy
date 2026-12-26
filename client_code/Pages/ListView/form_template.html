@@ -17,6 +17,12 @@
           <anvil-component type="Button" name="leave_button" prop:text="Leave" prop:role='["btn", "ic-logout"]'></anvil-component>
         </div>
       </div>
+      <section class="nd-fb-waiting" anvil:name="wait_part" aria-labelledby="nd-fb-wait-h"><h2 id="nd-fb-wait-h">Friends suggest</h2>
+        <anvil-component type="RepeatingPanel" name="waiting" prop:item_template="Faves_Buddy.Items.TripRow" prop:role='["nd-fb-rows"]'></anvil-component></section>
+      <div class="nd-fb-line" anvil:name="line_part">
+        <a class="small" anvil:name="decide_link" href="#decide"><i class="ic ic-check"></i>Choose ten</a>
+        <a class="small" anvil:name="pack_link" href="#pack"><i class="ic ic-note"></i>Make a source list</a>
+      </div>
       <anvil-component type="Faves_Buddy.Components.MapView" name="map" prop:role='["lv-map"]'></anvil-component>
       <anvil-component type="RepeatingPanel" name="grid" prop:item_template="Faves_Buddy.Items.FaveCard" prop:role='["fb-grid"]'></anvil-component>
       <div class="ui-empty" anvil:name="empty"><i class="ic ic-grid"></i><h3>This list is empty</h3><anvil-component type="Label" name="empty_text"></anvil-component></div>

@@ -1,4 +1,5 @@
 from anvil import *
+from anvil.js import window
 
 from ._anvil_designer import TabLinkTemplate
 from ... import fb, router, state
@@ -13,4 +14,7 @@ class TabLink(TabLinkTemplate):
         state.set_attr(self.a, "href", router.href("fave", f["id"]))
         self.dom_nodes["em"].textContent = fb.cat(f.get("cat"))["emoji"]
         self.dom_nodes["t"].textContent = f.get("title") or ""
-        self.dom_nodes["d"].textContent = f.get("domain") or ""
+        d = f.get("domain") or ""
+        if f.get("_last"):
+            d = state.ago(window.FB.isoOf(f["_last"])) + " · " + d
+        self.dom_nodes["d"].textContent = d

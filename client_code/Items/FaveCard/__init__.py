@@ -31,13 +31,19 @@ class FaveCard(FaveCardTemplate):
             icon, sub = fb.KIND_ICON.get(f.get("kind"), "note"), ("Idea" if f.get("kind") == "idea" else "Note")
         self.sub_icon.classes.add("ic-" + icon)
         self.dom_nodes["sub"].textContent = sub
+        self.why.visible = bool(f.get("reason"))
+        self.dom_nodes["why_text"].textContent = f.get("reason") or ""
         d = fb.dist(f.get("_from"), f) if f.get("_from") else None
         o = fb.open_state(f)
         rest = []
-        if f.get("owner"):
+        if f.get("added_by"):
+            rest.append("added by " + f["added_by"])
+        elif f.get("owner"):
             rest.append("from " + f["owner"])
         if (f.get("saves") or 1) > 1:
             rest.append("saved %s×" % f["saves"])
+        if f.get("link_state") == "gone":
+            rest.append("page gone, copy found" if f.get("archive_url") else "page gone")
         lead = fb.fmt_dist(d) if d is not None else ""
         self.dom_nodes["m_lead"].textContent = lead + (" · " if lead and o else "")
         self.m_open.visible, self.m_closed.visible = o == "open", o == "closed"

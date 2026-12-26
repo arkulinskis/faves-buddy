@@ -3,6 +3,7 @@
   <div class="ib-main">
     <h3><a anvil:name="title_link" anvil:dom-node="title" href="#inbox"></a></h3>
     <div class="fb-sub"><i class="ic" anvil:name="sub_icon"></i><span anvil:dom-node="sub"></span><span anvil:name="tabset_part"> · <i class="ic ic-tabs"></i><span anvil:dom-node="tabset"></span></span><span anvil:dom-node="saves"></span></div>
+    <p class="nd-fb-why" anvil:name="why" anvil:dom-node="why_text"></p>
     <div anvil:name="sorted_part">
       <div class="ib-sug">
         <span class="fb-chip on sm ib-sug-chip" anvil:dom-node="sug"></span>
@@ -18,11 +19,14 @@
     <div class="ib-actions">
       <anvil-component type="Button" name="keep_button" prop:text="Keep" prop:role='["btn", "btn-primary", "btn-sm", "ic-check"]'></anvil-component>
       <anvil-component type="Button" name="change_button" prop:text="Change" prop:role='["btn", "btn-sm", "ic-tag"]'></anvil-component>
-      <anvil-component type="Button" name="lists_button" prop:text="Add to lists" prop:tooltip="Add to lists" prop:role='["btn", "btn-sm", "btn-icon", "ic-grid"]'></anvil-component>
-      <anvil-component type="Button" name="snooze_button" prop:text="Remind me later" prop:tooltip="Remind me later" prop:role='["btn", "btn-sm", "btn-icon", "ic-snooze"]'></anvil-component>
-      <anvil-component type="Button" name="archive_button" prop:text="Archive" prop:tooltip="Archive" prop:role='["btn", "btn-sm", "btn-icon", "ic-archive"]'></anvil-component>
-      <anvil-component type="Button" name="delete_button" prop:text="Delete" prop:tooltip="Delete" prop:role='["btn", "btn-sm", "btn-icon", "btn-danger", "ic-trash"]'></anvil-component>
-      <a class="ui-btn sm ghost" anvil:name="open_link" target="_blank" rel="noopener"><i class="ic ic-external"></i><span class="lbl">Open</span></a>
+      <anvil-component type="Button" name="more_button" prop:text="More" prop:role='["btn", "btn-sm", "btn-ghost"]'></anvil-component>
+    </div>
+    <div class="ib-actions nd-fb-more" anvil:name="more_part">
+      <a class="ui-btn sm" anvil:name="open_link" target="_blank" rel="noopener"><i class="ic ic-external"></i>Open</a>
+      <anvil-component type="Button" name="lists_button" prop:text="Add to lists" prop:role='["btn", "btn-sm", "ic-grid"]'></anvil-component>
+      <anvil-component type="Button" name="snooze_button" prop:text="Remind me later" prop:role='["btn", "btn-sm", "ic-snooze"]'></anvil-component>
+      <anvil-component type="Button" name="archive_button" prop:text="Archive" prop:role='["btn", "btn-sm", "ic-archive"]'></anvil-component>
+      <anvil-component type="Button" name="delete_button" prop:text="Delete" prop:role='["btn", "btn-sm", "btn-danger", "ic-trash"]'></anvil-component>
     </div>
     <div class="ib-pick" anvil:name="picker_part">
       <p class="small muted ib-pick-q">Where does it belong? Faves Buddy will remember for next time.</p>

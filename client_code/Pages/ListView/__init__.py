@@ -19,6 +19,7 @@ class ListView(ListViewTemplate):
         state.heading(self.name, 1)
         self.grid.add_event_handler("x-copy", self._copy)
         self.grid.add_event_handler("x-remove", self._remove)
+        self.waiting.add_event_handler("x-trip", self._trip_say)
         fb.boot()
         if self._reload():
             self._draw()
@@ -47,6 +48,8 @@ class ListView(ListViewTemplate):
         info = state.plural(L.get("count") or 0, "fave")
         if not own:
             info += " · by %s · you can %s" % (L.get("owner") or "", "add and remove" if edit else "view")
+        if L.get("trip"):
+            info += " · friends can add with a link"
         if L.get("public"):
             info += " · 🔗 anyone with the link can view"
         self.info.text = info
@@ -56,6 +59,14 @@ class ListView(ListViewTemplate):
         self.share_button.visible = self.edit_button.visible = self.delete_button.visible = own
         self.leave_button.visible = not own
         items = L.get("items") or []
+        w = (state.call_quiet("trip_info", L["id"]) or {}).get("waiting") or [] if L.get("trip_waiting") else []
+        self.waiting.items, self.wait_part.visible = w, bool(w)
+        pages = len([f for f in items if f.get("url")])
+        self.decide_link.visible = own and len(items) > 10
+        self.pack_link.visible = pages > 1
+        self.line_part.visible = self.decide_link.visible or self.pack_link.visible
+        state.set_attr(self.decide_link, "href", router.href("decide", "list", L["id"]))
+        state.set_attr(self.pack_link, "href", router.href("pack", "list", L["id"]))
         cards = []
         for f in items:
             acts = []
@@ -76,6 +87,12 @@ class ListView(ListViewTemplate):
                 self.map.open(center=places[0], zoom=13, cooperative=True)
             self.map.pins(places, "fave")
             self.map.fit(places, 40)
+
+    def _trip_say(self, id, answer, **event_args):
+        r = state.call("trip_decide", id, answer)
+        if r is not None:
+            state.toast("On the list" if answer == "yes" else "Not added", "ok")
+        self._refresh()
 
     def _refresh(self):
         if self._reload():

@@ -16,6 +16,7 @@ class ShareIn(ShareInTemplate):
         self.code = args[0] if args else ""
         self.note_part.visible = self.gone_part.visible = False
         state.set_control_attr(self.title_box, "maxlength", "200")
+        state.set_control_attr(self.reason_box, "maxlength", "200")
         r = anvil.server.call_s("drop_open", self.code)
         if not r.get("ok"):
             self.gone_part.visible = True
@@ -40,7 +41,7 @@ class ShareIn(ShareInTemplate):
         if not title:
             state.toast("Give it a title.", "error")
             return
-        s = state.call("save_fave", {"title": title, "note": self.note_box.text or "", "kind": "note", "source": "share"})
+        s = state.call("save_fave", {"title": title, "note": self.note_box.text or "", "kind": "note", "source": "share", "reason": self.reason_box.text or ""})
         if s:
             state.call_quiet("drop_discard", self.code)
             state.toast("Saved as " + fb.cat_label(s["fave"]["cat"]), "ok")

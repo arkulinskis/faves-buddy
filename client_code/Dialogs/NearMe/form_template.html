@@ -1,0 +1,9 @@
+<div class="ui fb-dialog">
+  <h2 class="dlg-h">What's near me?</h2>
+  <anvil-component type="Label" name="where" prop:role='["fine-print"]'></anvil-component>
+  <div role="group" aria-label="How far"><anvil-component type="RepeatingPanel" name="far" prop:item_template="Faves_Buddy.Items.Chip" prop:role='["fb-chips"]'></anvil-component></div>
+  <anvil-component type="RepeatingPanel" name="rows" prop:item_template="Faves_Buddy.Items.MapRow" prop:role='["nd-fb-rows"]'></anvil-component>
+  <anvil-component type="Label" name="none" prop:role='["fine-print"]'></anvil-component>
+  <p class="muted small">Your position stays on this device: your own places are compared with it here. A web page can't watch where you are, so this works when you ask, not by itself.</p>
+  <div class="ui-row end"><a class="ui-btn" anvil:name="map_link" href="#map" anvil:on-dom:click="self.map_click"><i class="ic ic-map"></i>See the map</a><anvil-component type="Button" name="close_button" prop:text="Close" prop:role='["btn", "btn-primary"]'></anvil-component></div>
+</div>

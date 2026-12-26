@@ -45,6 +45,7 @@
   FB.drawCover = function (el, f, o) {
     if (!el) return;
     if (typeof f === 'string') f = JSON.parse(f);
+    if (f && f.hits && FB.hitCover && FB.hitCover(el, f)) return;
     if (typeof o === 'string') o = JSON.parse(o);
     f = f || {}; o = o || {};
     var c = FB.cat(f.cat), pills = '';
@@ -268,7 +269,7 @@
       try {
         var j = JSON.parse(text);
         if (j.type === 'FeatureCollection') return ['Google Takeout saved places', P.geojson(j)];
-        if (j.faves) return ['Faves Buddy export', j.faves.map(function (f) { return { url: f.url, title: f.title, note: f.note, tags: f.tags, lat: f.lat, lng: f.lng, address: f.address, kind: f.kind, category: f.cat !== 'other' ? f.cat : null }; })];
+        if (j.faves) return ['Faves Buddy export', j.faves.map(function (f) { return { url: f.url, title: f.title, note: f.note, tags: f.tags, lat: f.lat, lng: f.lng, address: f.address, kind: f.kind, reason: f.reason, category: f.cat !== 'other' ? f.cat : null }; })];
       } catch (e) {}
     }
     if (/\.csv$/.test(low) || /^[^\n]*\b(url|title)\b[^\n]*,/i.test(text.slice(0, 300))) {
@@ -301,7 +302,7 @@
     var day = new Date().toISOString().slice(0, 10), fv = d.faves || [];
     if (kind === 'json') FB.download('faves-buddy-' + day + '.json', JSON.stringify(d, null, 1), 'application/json');
     if (kind === 'csv') {
-      var cols = ['title', 'url', 'category_name', 'kind', 'status', 'stage', 'rating', 'tags', 'note', 'address', 'lat', 'lng', 'event_at', 'created'];
+      var cols = ['title', 'url', 'category_name', 'kind', 'status', 'stage', 'rating', 'tags', 'note', 'address', 'lat', 'lng', 'event_at', 'created', 'reason'];
       var q = function (v) { v = Array.isArray(v) ? v.join('|') : v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
       FB.download('faves-buddy-' + day + '.csv', cols.join(',') + '\n' + fv.map(function (f) { return cols.map(function (c) { return q(f[c]); }).join(','); }).join('\n'), 'text/csv');
     }

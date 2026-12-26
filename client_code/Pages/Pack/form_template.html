@@ -1,0 +1,33 @@
+<anvil-form layout="Faves_Buddy.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap nd-fb-pack">
+      <div class="ui-page-head"><div><anvil-component type="Label" name="title" prop:text="Source list" prop:role='["page-title"]'></anvil-component>
+        <p class="muted">Your saved pages as a list of sources, in alphabetical order. What a page doesn't say is marked as missing, never guessed.</p></div></div>
+      <div class="ui-row nd-fb-pack-top">
+        <anvil-component type="DropDown" name="source_box" prop:role='["hm-select"]'></anvil-component>
+        <div class="ui-seg" role="group" aria-label="Style">
+          <button type="button" anvil:name="b_apa" data-style="apa" anvil:on-dom:click="self.style_click">APA 7</button>
+          <button type="button" anvil:name="b_mla" data-style="mla" anvil:on-dom:click="self.style_click">MLA 9</button>
+          <button type="button" anvil:name="b_plain" data-style="plain" anvil:on-dom:click="self.style_click">Plain</button>
+        </div>
+      </div>
+      <div anvil:name="pack_part">
+        <div class="ui-row nd-fb-pack-acts">
+          <anvil-component type="Button" name="copy_button" prop:text="Copy the list" prop:role='["btn", "btn-primary", "ic-copy"]'></anvil-component>
+          <anvil-component type="Button" name="docx_button" prop:text="Word" prop:role='["btn", "btn-sm", "ic-download"]'></anvil-component>
+          <anvil-component type="Button" name="print_button" prop:text="Print or PDF" prop:role='["btn", "btn-sm"]'></anvil-component>
+          <anvil-component type="Button" name="bib_button" prop:text="BibTeX" prop:role='["btn", "btn-sm"]'></anvil-component>
+          <anvil-component type="Button" name="ris_button" prop:text="RIS (Zotero, EndNote)" prop:role='["btn", "btn-sm"]'></anvil-component>
+        </div>
+        <div class="nd-fb-note" anvil:name="miss_part"><anvil-component type="Label" name="miss_text"></anvil-component>
+          <anvil-component type="Button" name="look_button" prop:text="Look on the pages" prop:role='["btn", "btn-sm", "ic-search"]'></anvil-component></div>
+        <h2 class="nd-fb-pack-h" anvil:dom-node="pack_h"></h2>
+        <anvil-component type="RepeatingPanel" name="rows" prop:item_template="Faves_Buddy.Items.SourceRow" prop:role='["nd-fb-sources"]'></anvil-component>
+        <div class="nd-fb-note" anvil:name="locked_part"><anvil-component type="Label" name="locked_text"></anvil-component>
+          <anvil-component type="Button" name="locked_button" prop:text="See lifetime access" prop:role='["btn", "btn-sm"]'></anvil-component></div>
+        <p class="muted small"><b>Check it before you hand it in.</b> <span anvil:dom-node="check_text"></span> <a anvil:name="guide_link" target="_blank" rel="noopener">Open a university guide</a></p>
+      </div>
+      <div class="ui-empty" anvil:name="empty"><i class="ic ic-note"></i><h3>No web pages here yet</h3><anvil-component type="Label" name="empty_text" prop:role='["fine-print"]'></anvil-component></div>
+    </div>
+  </anvil-block>
+</anvil-form>

@@ -15,7 +15,8 @@ TM_KEY = "favesbuddy.tm"
 class Tools(ToolsTemplate):
     """#tools/<section>: the extension (download + connection code), on your phone, import (bookmarks HTML, OneTab,
     Pocket CSV, Google Takeout, a Faves Buddy export, any list of links: parsed in the browser), export (JSON, CSV,
-    GeoJSON, bookmarks HTML), link health (check_links in batches, gone/moved lists), AI key (Anthropic, browser only) + the AI-sorting opt-in, events key (Ticketmaster,
+    GeoJSON, Markdown, bookmarks HTML, or a zip of everything with the pictures, made in the browser), dead links (check_links in
+    batches, gone/moved lists, archive copies) and double links (duplicates, merge_duplicates, undo_merge), AI key (Anthropic, browser only) + the AI-sorting opt-in, events key (Ticketmaster,
     browser only), home spot + Top faves privacy, what the sorter learned, sample faves.
     Server: clip_info, rotate_clip_token, import_items, export_all, set_prefs, learned, forget_learned, load/remove_samples."""
 
@@ -40,6 +41,8 @@ class Tools(ToolsTemplate):
         self.home_results.add_event_handler("x-chip", self._home_pick)
         self.lk_gone_rows.add_event_handler("x-fixed", self._link_fixed)
         self.lk_moved_rows.add_event_handler("x-fixed", self._link_fixed)
+        self.dupes.add_event_handler("x-tick", self._dupe_ticked)
+        self.merged.add_event_handler("x-undo", self._undo_merge)
         self.lk_running = False
         fb.boot()
         getattr(self, "_draw_" + self.sec)()
@@ -142,7 +145,7 @@ class Tools(ToolsTemplate):
 
     # ---- export
     def _draw_export(self):
-        pass
+        state.live(self.exp_status)
 
     # ---- link health
     def _draw_links(self):
@@ -155,6 +158,61 @@ class Tools(ToolsTemplate):
         self.lk_moved_rows.items = r["moved"]
         self.lk_gone_part.visible = bool(r["gone"])
         self.lk_moved_part.visible = bool(r["moved"])
+        self.monthly_box.checked = ((fb.boot() or {}).get("settings") or {}).get("monthly_links") is not False
+        if not self.lk_checked:
+            self._draw_dupes()
+
+    lk_checked = False
+    groups: list = []
+
+    def _draw_dupes(self):
+        d = state.call_quiet("duplicates")
+        if not d or not d.get("ok"):
+            return
+        self.groups = [dict(g, on=not g["unsure"]) for g in d["groups"]]
+        self.dupes.items = self.groups
+        self.merged.items = d["merged"]
+        self.merged_part.visible = bool(d["merged"])
+        self._dupe_ticked()
+
+    def _dupe_ticked(self, **event_args):
+        n = len([g for g in self.groups if g["on"]])
+        self.merge_button.visible = bool(self.groups)
+        self.merge_button.enabled = n > 0
+        self.merge_button.text = "Merge %s" % state.plural(n, "page")
+        self.dupes_note.text = "" if self.groups else "No double links. Every page is here once."
+
+    @handle("merge_button", "click")
+    def merge_button_click(self, **event_args):
+        self.merge_button.enabled = False
+        r = state.call("merge_duplicates", [g["keep"]["id"] for g in self.groups if g["on"]])
+        if r:
+            state.toast("%s merged. Undo is under Merged before." % state.plural(r["merged"], "copy", "copies"), "ok")
+        self._draw_dupes()
+
+    def _undo_merge(self, id, **event_args):
+        if state.call("undo_merge", [id]) is not None:
+            state.toast("Undone: both are back", "ok")
+        self._draw_dupes()
+
+    def _setting(self, key, on):
+        r = state.call("set_prefs", None, {key: on})
+        if r:
+            b = fb.boot()
+            b["settings"] = r.get("settings") or {}
+        return r
+
+    @handle("monthly_box", "change")
+    def monthly_box_change(self, **event_args):
+        on = bool(self.monthly_box.checked)
+        if self._setting("monthly_links", on):
+            state.toast("A few links are checked when you open Home." if on else "Links are only checked when you ask.", "ok")
+
+    @handle("sunday_box", "change")
+    def sunday_box_change(self, **event_args):
+        on = bool(self.sunday_box.checked)
+        if self._setting("sunday_reads", on):
+            state.toast("Home offers reads on Sundays." if on else "No more Sunday reads.", "ok")
 
     def _link_counts(self, c):
         self.lk_ok.text = str(c.get("ok") or 0)
@@ -176,7 +234,7 @@ class Tools(ToolsTemplate):
 
     @handle("lk_check_button", "click")
     def lk_check_button_click(self, **event_args):
-        self.lk_running = True
+        self.lk_running = self.lk_checked = True
         self.lk_check_button.enabled = False
         self.lk_stop_button.visible = True
         self.lk_bar_part.visible = True
@@ -224,9 +282,35 @@ class Tools(ToolsTemplate):
             d = state.call("export_all")
         finally:
             button.enabled = True
-        if d:
+        if d and kind == "md":
+            window.FB.exportMore("md", json.dumps(d))
+        elif d:
             window.FB.exportAs(kind, json.dumps(d))
+        if d:
             state.toast("Downloaded", "ok")
+
+    @handle("exp_md", "click")
+    def exp_md_click(self, **event_args):
+        self._export("md", self.exp_md)
+
+    def _zip_step(self, i, n):
+        self.exp_status.text = "Packing picture %d of %d…" % (i + 1, n)
+
+    @handle("exp_zip", "click")
+    def exp_zip_click(self, **event_args):
+        self.exp_zip.enabled = False
+        self.exp_status.text = "Collecting your faves…"
+        try:
+            d = state.call("export_all")
+            if not d:
+                self.exp_status.text = ""
+                return
+            r = fb.from_js(window.FB.exportMore("zip", json.dumps(d), anvil.js.report_exceptions(self._zip_step))) or {}
+        finally:
+            self.exp_zip.enabled = True
+        self.exp_status.text = "Downloaded: %s and %s." % (state.plural(len(d["faves"]), "fave"), state.plural(r.get("pictures") or 0, "picture"))
+        if r.get("missing"):
+            self.exp_status.text += " %s could not be fetched: try again on a better connection." % state.plural(r["missing"], "picture")
 
     @handle("exp_json", "click")
     def exp_json_click(self, **event_args):
@@ -324,6 +408,7 @@ class Tools(ToolsTemplate):
         self.home_clear_button.visible = bool(h)
         settings = (fb.boot() or {}).get("settings") or {}
         self.top_box.checked = settings.get("top_faves") is not False
+        self.sunday_box.checked = settings.get("sunday_reads") is not False
 
     def _set_home(self, home, message="Home spot saved"):
         r = state.call("set_prefs", home)

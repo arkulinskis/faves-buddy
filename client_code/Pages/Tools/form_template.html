@@ -8,16 +8,16 @@
           <a href="#tools/phone" anvil:name="n_phone"><i class="ic ic-phone"></i>On your phone</a>
           <a href="#tools/import" anvil:name="n_import"><i class="ic ic-upload"></i>Import</a>
           <a href="#tools/export" anvil:name="n_export"><i class="ic ic-download"></i>Export</a>
-          <a href="#tools/links" anvil:name="n_links"><i class="ic ic-link"></i>Link health</a>
+          <a href="#tools/links" anvil:name="n_links"><i class="ic ic-link"></i>Dead and double links</a>
           <a href="#tools/ai" anvil:name="n_ai"><i class="ic ic-wand"></i>AI (your key)</a>
           <a href="#tools/events" anvil:name="n_events"><i class="ic ic-ticket"></i>Events key</a>
-          <a href="#tools/home" anvil:name="n_home"><i class="ic ic-pin"></i>Home spot &amp; privacy</a>
+          <a href="#tools/home" anvil:name="n_home"><i class="ic ic-pin"></i>Home page &amp; privacy</a>
           <a href="#tools/learned" anvil:name="n_learned"><i class="ic ic-sparkle"></i>What it learned</a>
           <a href="#tools/samples" anvil:name="n_samples"><i class="ic ic-grid"></i>Sample faves</a>
         </nav>
         <div class="tl-sec">
           <div anvil:name="s_extension" class="tl-sec">
-            <div class="fb-panel"><h2>Faves Buddy for Chrome</h2><p class="muted">Save the tab you're on, a whole window of tabs (and close them), a link, a picture or selected text, from the toolbar or the right-click menu. Works in Chrome, Edge, Brave and Arc.</p>
+            <div class="fb-panel"><h2>Faves Buddy for Chrome</h2><p class="muted">Save and close all your tabs, bring them back whenever you like, or save just this tab, a link, a picture or selected text, from the toolbar or the right-click menu. Works in Chrome, Edge, Brave and Arc.</p>
               <ol class="tl-steps"><li><a class="ui-btn primary sm" href="_/theme/faves-buddy-extension.zip" download><i class="ic ic-download"></i>Download the extension (.zip)</a> and unzip it.</li>
                 <li>Open <b>chrome://extensions</b>, switch on <b>Developer mode</b> (top right), click <b>Load unpacked</b> and pick the unzipped folder.</li>
                 <li>Pin it (the puzzle icon → pin), click it, and paste your connection code below.</li></ol>
@@ -70,18 +70,24 @@
           </div>
 
           <div anvil:name="s_export" class="tl-sec">
-            <div class="fb-panel"><h2>Export</h2><p class="muted">Your faves are yours. Take them anywhere, anytime.</p>
+            <div class="fb-panel"><h2>Take everything with you</h2><p class="muted">One file with all your faves, notes, reasons, tags, lists and your own pictures. Free, any time, for good.</p>
               <div class="ui-row">
-                <anvil-component type="Button" name="exp_json" prop:text="Everything (JSON)" prop:role='["btn", "ic-download"]'></anvil-component>
-                <anvil-component type="Button" name="exp_csv" prop:text="Spreadsheet (CSV)" prop:role='["btn", "ic-download"]'></anvil-component>
-                <anvil-component type="Button" name="exp_geojson" prop:text="Places (GeoJSON)" prop:role='["btn", "ic-download"]'></anvil-component>
-                <anvil-component type="Button" name="exp_html" prop:text="Bookmarks (HTML)" prop:role='["btn", "ic-download"]'></anvil-component>
+                <anvil-component type="Button" name="exp_zip" prop:text="Everything, with pictures (.zip)" prop:role='["btn", "btn-primary", "ic-download"]'></anvil-component>
+                <anvil-component type="Label" name="exp_status" prop:role='["fine-print"]'></anvil-component>
               </div>
-              <p class="muted small">GeoJSON opens in Google My Maps, QGIS or uMap. The bookmarks file imports into any browser, with a folder per category.</p></div>
+              <h3 class="nd-fb-h3">Or just one format</h3>
+              <div class="ui-row">
+                <anvil-component type="Button" name="exp_html" prop:text="Bookmarks (HTML)" prop:role='["btn", "btn-sm"]'></anvil-component>
+                <anvil-component type="Button" name="exp_csv" prop:text="Spreadsheet (CSV)" prop:role='["btn", "btn-sm"]'></anvil-component>
+                <anvil-component type="Button" name="exp_md" prop:text="Text (Markdown)" prop:role='["btn", "btn-sm"]'></anvil-component>
+                <anvil-component type="Button" name="exp_geojson" prop:text="Places (GeoJSON)" prop:role='["btn", "btn-sm"]'></anvil-component>
+                <anvil-component type="Button" name="exp_json" prop:text="All data (JSON)" prop:role='["btn", "btn-sm"]'></anvil-component>
+              </div>
+              <p class="muted small">The bookmarks file goes into any browser, the spreadsheet into Raindrop.io or Excel, Markdown into Obsidian or Notion, GeoJSON into Google My Maps. The JSON file can be imported here again. The zip is made in your browser: the pictures come to you, not to anyone else.</p></div>
           </div>
 
           <div anvil:name="s_links" class="tl-sec">
-            <div class="fb-panel"><h2>Link health</h2><p class="muted">Pages disappear: about a third of the web from ten years ago is gone. Faves Buddy can check your saved links and tell you which ones moved or vanished, while there's still time to find a saved copy. Only the website itself is asked; nothing is sent anywhere else.</p>
+            <div class="fb-panel"><h2>Dead links</h2><p class="muted">Pages disappear: about four in ten of the pages that were online in 2013 are gone (<a href="https://www.pewresearch.org/data-labs/2024/05/17/when-online-content-disappears/" target="_blank" rel="noopener">Pew Research, 2024</a>). Faves Buddy asks each website whether your page is still there. For a page that is gone, it asks the Internet Archive for a copy; only that page's address is sent, and never one that looks private.</p>
               <div class="lk-stats">
                 <div><anvil-component type="Label" name="lk_ok" prop:role='["tl-big"]'></anvil-component><span class="muted small">working</span></div>
                 <div><anvil-component type="Label" name="lk_moved" prop:role='["tl-big"]'></anvil-component><span class="muted small">moved</span></div>
@@ -95,11 +101,19 @@
                 <anvil-component type="Label" name="lk_status" prop:role='["fine-print"]'></anvil-component>
               </div>
               <p class="muted small">Some websites refuse automatic checks; those count as “couldn't tell”, never as gone. Each link is checked again after a month.</p>
+              <anvil-component type="CheckBox" name="monthly_box" prop:text="When I open Home, check a few links that weren't looked at for a month" prop:role='["small-check"]'></anvil-component>
             </div>
-            <div class="fb-panel" anvil:name="lk_gone_part"><h3>Gone</h3><p class="muted small">“Saved copy” opens the Wayback Machine (web.archive.org), which often kept a copy of the page.</p>
+            <div class="fb-panel" anvil:name="lk_gone_part"><h3>Gone</h3><p class="muted small">Where the Internet Archive has a copy, you can read it, or let the fave open it from now on.</p>
               <anvil-component type="RepeatingPanel" name="lk_gone_rows" prop:item_template="Faves_Buddy.Items.LinkRow" prop:role='["lk-list"]'></anvil-component></div>
             <div class="fb-panel" anvil:name="lk_moved_part"><h3>Moved</h3><p class="muted small">These now open a different address. Use the new one so the link keeps working.</p>
               <anvil-component type="RepeatingPanel" name="lk_moved_rows" prop:item_template="Faves_Buddy.Items.LinkRow" prop:role='["lk-list"]'></anvil-component></div>
+            <div class="fb-panel"><h2>Double links</h2><p class="muted">The same page saved under several addresses (with and without tracking parts, the mobile version, http and https). Merging keeps every note, reason, tag, list and shared link, and can be undone.</p>
+              <anvil-component type="RepeatingPanel" name="dupes" prop:item_template="Faves_Buddy.Items.DupeRow" prop:role='["nd-fb-rows"]'></anvil-component>
+              <div class="ui-row nd-fb-dupe-acts"><anvil-component type="Button" name="merge_button" prop:role='["btn", "btn-primary", "ic-check"]'></anvil-component>
+                <anvil-component type="Label" name="dupes_note" prop:role='["fine-print"]'></anvil-component></div>
+              <details class="nd-fb-merged" anvil:name="merged_part"><summary class="small">Merged before</summary>
+                <anvil-component type="RepeatingPanel" name="merged" prop:item_template="Faves_Buddy.Items.MergedRow" prop:role='["nd-fb-rows"]'></anvil-component></details>
+            </div>
           </div>
 
           <div anvil:name="s_ai" class="tl-sec">
@@ -148,6 +162,8 @@
             </div>
             <div class="fb-panel"><h2>Top faves</h2><p class="muted">Top faves shows the places people save most around a spot. Your saved places count toward it anonymously: only places at least two people saved are shown, never who saved them, and never notes, tags or pictures.</p>
               <anvil-component type="CheckBox" name="top_box" prop:text="Count my saved places in Top faves (anonymously)"></anvil-component></div>
+            <div class="fb-panel"><h2>Sunday reads</h2><p class="muted">On Sundays, Home offers up to three things you saved to read and never opened. It happens when you open Faves Buddy; it never sends a notification.</p>
+              <anvil-component type="CheckBox" name="sunday_box" prop:text="Offer reads on Sundays"></anvil-component></div>
           </div>
 
           <div anvil:name="s_learned" class="tl-sec">

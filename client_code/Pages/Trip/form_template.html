@@ -1,0 +1,51 @@
+<anvil-form layout="Faves_Buddy.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap">
+      <div anvil:name="found_part">
+        <div class="sh-hero">
+          <span class="em" anvil:name="em" anvil:dom-node="em"></span>
+          <div>
+            <anvil-component type="Label" name="name" prop:role='["page-title"]'></anvil-component>
+            <anvil-component type="Label" name="by" prop:role='["fine-print"]'></anvil-component>
+            <anvil-component type="Label" name="desc" prop:role='["fine-print"]'></anvil-component>
+          </div>
+        </div>
+        <p class="nd-fb-note" anvil:name="own_part">This is what your friends see. <a anvil:name="own_link" href="#lists">Open your list</a></p>
+
+        <section class="nd-fb-tripadd" aria-labelledby="nd-fb-tripadd-h">
+          <h2 id="nd-fb-tripadd-h">Add something</h2>
+          <div class="ui-seg" role="group" aria-label="What are you adding?">
+            <button type="button" anvil:name="k_place" data-k="place" anvil:on-dom:click="self.kind_click">A place</button>
+            <button type="button" anvil:name="k_link" data-k="link" anvil:on-dom:click="self.kind_click">A link</button>
+          </div>
+          <div anvil:name="place_part">
+            <div class="ui-row"><anvil-component type="TextBox" name="place_box" prop:type="search" prop:placeholder="Name of a café, museum, beach…" prop:role='["grow-box"]'></anvil-component>
+              <anvil-component type="Button" name="find_button" prop:text="Find" prop:role='["btn", "ic-search"]'></anvil-component></div>
+            <anvil-component type="RepeatingPanel" name="places" prop:item_template="Faves_Buddy.Items.Chip" prop:role='["fb-chips"]'></anvil-component>
+            <anvil-component type="Label" name="place_note" prop:role='["fine-print"]'></anvil-component>
+          </div>
+          <div class="nd-fb-tripfields" anvil:name="link_part">
+            <label class="ui-field"><span>Link</span><anvil-component type="TextBox" name="link_box" prop:type="url" prop:placeholder="https://…"></anvil-component></label>
+            <label class="ui-field"><span>What is it?</span><anvil-component type="TextBox" name="title_box" prop:placeholder="Boat tour, the good one"></anvil-component></label>
+          </div>
+          <div class="nd-fb-tripfields">
+            <label class="ui-field"><span>Why? <em>(optional)</em></span><anvil-component type="TextBox" name="note_box" prop:placeholder="Best at sunset"></anvil-component></label>
+            <label class="ui-field"><span>Your first name</span><anvil-component type="TextBox" name="name_box" prop:placeholder="Sam"></anvil-component></label>
+          </div>
+          <div class="ui-row"><anvil-component type="Button" name="add_button" prop:text="Add it" prop:role='["btn", "btn-primary", "ic-plus"]'></anvil-component>
+            <anvil-component type="Label" name="error" prop:role='["msg-error"]'></anvil-component></div>
+          <p class="muted small" anvil:dom-node="terms"></p>
+        </section>
+
+        <div anvil:name="mine_part"><div class="fb-section"><h2>You added</h2></div>
+          <anvil-component type="RepeatingPanel" name="mine" prop:item_template="Faves_Buddy.Items.TripRow" prop:role='["nd-fb-rows"]'></anvil-component></div>
+
+        <div class="fb-section"><h2>On the list</h2><anvil-component type="Label" name="counts" prop:role='["fine-print"]'></anvil-component></div>
+        <anvil-component type="Faves_Buddy.Components.MapView" name="map" prop:role='["sh-map"]'></anvil-component>
+        <anvil-component type="RepeatingPanel" name="grid" prop:item_template="Faves_Buddy.Items.FaveCard" prop:role='["fb-grid"]'></anvil-component>
+        <p class="muted" anvil:name="none">Nothing on it yet. Yours can be the first.</p>
+      </div>
+      <div class="ui-empty" anvil:name="missing"><i class="ic ic-lock"></i><h3>This trip link has ended</h3><anvil-component type="Label" name="missing_text"></anvil-component><a class="ui-btn primary" href="#landing">About Faves Buddy</a></div>
+    </div>
+  </anvil-block>
+</anvil-form>

@@ -28,6 +28,9 @@ PAGES = {
     "tabs": ("user", "Tab sets"),
     "tidy": ("user", "Tidy up"),
     "revisit": ("user", "Revisit"),
+    "decide": ("user", "Choose ten"),
+    "pack": ("user", "Source list"),
+    "trip": (None, "A trip list"),
     "moving": (None, "Moving from Pocket, Raindrop or Instapaper"),
     "share": ("user", "Shared with Faves Buddy"),
     "tools": ("user", "Tools"),
@@ -84,6 +87,15 @@ def _form(name):
     if name == "revisit":
         from .Pages.Revisit import Revisit
         return Revisit
+    if name == "decide":
+        from .Pages.Decide import Decide
+        return Decide
+    if name == "pack":
+        from .Pages.Pack import Pack
+        return Pack
+    if name == "trip":
+        from .Pages.Trip import Trip
+        return Trip
     if name == "moving":
         from .Pages.Moving import Moving
         return Moving

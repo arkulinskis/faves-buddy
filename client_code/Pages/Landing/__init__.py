@@ -10,7 +10,7 @@ YT_HOWTO = "7xqD6UWpZHo"
 
 
 class Landing(LandingTemplate):
-    """What visitors see first (also #landing = "About" for members): the promise with a live-map hero, the video,
+    """What visitors see first (also #landing = "About" for members): the promise beside a messy desk in 3D (FB.desk) that tidies itself, the video,
     how it works, features, a peek at the public demo lists (featured_lists) and the FAQ."""
 
     def __init__(self, args=(), **properties):
@@ -18,6 +18,7 @@ class Landing(LandingTemplate):
         me = state.me()
         self.cta_guest.visible, self.cta_member.visible = not me, bool(me)
         self.band_guest.visible, self.band_member.visible = not me, bool(me)
+        window.FB.desk(self.dom_nodes["desk"])
         d = state.call_quiet("featured_lists") or {}
         fb.set_cats(d.get("cats"))
         lists = d.get("lists") or []

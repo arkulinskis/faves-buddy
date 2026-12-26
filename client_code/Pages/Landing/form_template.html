@@ -220,26 +220,16 @@ html:has(.lpc-root), body:has(.lpc-root) { background: #141218 !important; color
         <div class="lpc-hero-copy">
           <span class="lpc-assist"><i class="ic ic-grid"></i>20 categories, sorted by rules</span>
           <h1>Tame the tabs, pins and <em>screenshots</em> you swore you’d come back to</h1>
-          <p class="lp-lead">Save from anywhere: a Chrome tab (or forty), a Google Maps pin, a poster you snapped, a passing idea. Faves Buddy files each one for you, shows what’s near you on a map, and finds more of what you love.</p>
+          <p class="lp-lead">Save and close all your tabs in one click, and get them back whenever you like. Add Google Maps pins, screenshots and passing ideas. Faves Buddy files each one for you and says why.</p>
           <div class="lp-cta" anvil:name="cta_guest"><a class="ui-btn primary lg" href="#auth/signup">Start my collection, free <i class="ic ic-arrow"></i></a><a class="ui-btn lg" href="#auth">I have an account</a></div>
           <div class="lp-cta" anvil:name="cta_member"><a class="ui-btn primary lg" href="#home">Open my faves <i class="ic ic-arrow"></i></a></div>
-          <div class="lp-proof"><span><i class="ic ic-check"></i>Sorts without AI</span><span><i class="ic ic-lock"></i>Your data stays yours</span><span><i class="ic ic-phone"></i>Works on your phone</span><span><i class="ic ic-download"></i><a href="#app">Get the app</a></span></div>
+          <div class="lp-proof"><span><i class="ic ic-check"></i>Sorts without AI</span><span><i class="ic ic-download"></i>Take it all with you, free, any time</span><span><i class="ic ic-phone"></i>Works on your phone</span><span><i class="ic ic-puzzle"></i><a href="#app">Get the app</a></span></div>
         </div>
-        <div class="lpc-screen" aria-hidden="true">
-          <div class="lpc-appbar"><b>Faves</b><span class="lpc-avatar">A</span></div>
-          <div class="lpc-search"><i class="ic ic-search"></i>Search your faves</div>
-          <div class="lpc-chips"><span class="lpc-chip on"><i class="ic ic-check"></i>Cafés</span><span class="lpc-chip">Food &amp; drink</span><span class="lpc-chip">Recipes</span><span class="lpc-chip">Events</span><span class="lpc-chip">Parks &amp; outdoors</span></div>
-          <div class="lpc-feature">
-            <div class="lpc-feature-txt"><span class="lpc-label">Near you</span><b>Café Olimpico</b><small><span class="ok">● Open now</span> · 300 m</small><small>saved from a tab in March</small><span class="lpc-mini-btn"><i class="ic ic-map"></i>Directions</span></div>
-            <div class="lpc-map"><svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice"><rect width="300" height="200" fill="#24212a"/><path d="M250 -10 C230 60 280 120 255 210 L310 210 L310 -10 Z" fill="#232c3a"/><path d="M40 130 C70 110 120 115 130 145 C135 175 90 190 60 182 C35 176 25 150 40 130 Z" fill="#253128"/><g stroke="#36343B" stroke-width="7" fill="none"><path d="M-20 40 L320 10"/><path d="M-20 100 L320 70"/><path d="M-20 160 L320 130"/><path d="M40 -10 L80 210"/><path d="M120 -10 L160 210"/><path d="M200 -10 L240 210"/></g><path d="M-10 190 C80 120 160 90 320 60" stroke="#4A4458" stroke-width="12" fill="none"/></svg>
-              <span class="lpc-pin" style="--p:#b08968;left:46%;top:38%"><i>☕</i></span><span class="lpc-pin" style="--p:#ff8a65;left:74%;top:30%"><i>🍜</i></span><span class="lpc-pin" style="--p:#66bb6a;left:28%;top:78%"><i>🌳</i></span><span class="lpc-me" style="left:58%;top:62%"></span></div>
-          </div>
-          <div class="lpc-rows">
-            <div class="lpc-row"><span class="lpc-lead-ic">☕</span><div class="lpc-row-txt"><b>Café Lumière</b><span>Cafés · Open · OpenStreetMap: amenity=cafe</span></div><span class="lpc-trail">Pretty sure</span></div>
-            <div class="lpc-row"><span class="lpc-lead-ic">🧑‍🍳</span><div class="lpc-row-txt"><b>Maple miso salmon (one sheet pan, 25 minutes)</b><span>Recipes · schema.org: Recipe</span></div><span class="lpc-trail">Keep</span></div>
-          </div>
-          <span class="lpc-fab"><i class="ic ic-plus"></i>Save</span>
-          <div class="lpc-navbar"><span class="on"><b class="lpc-ind"><i class="ic ic-heart"></i></b>Faves</span><span><b class="lpc-ind"><i class="ic ic-inbox"></i></b>Inbox</span><span><b class="lpc-ind"><i class="ic ic-map"></i></b>Map</span><span><b class="lpc-ind"><i class="ic ic-compass"></i></b>Discover</span></div>
+        <div class="nd-fb-desk" anvil:dom-node="desk">
+          <div class="nd-fb-scene" data-scene><div class="nd-still nd-fb-still" aria-hidden="true"><span>🍣<b>Maple miso salmon</b></span><span>☕<b>Café Lumière</b></span><span>🐋<b>How whales sleep</b></span><span>🏝️<b>Ferry timetable</b></span><span>🧣<b>Scarf for Sam</b></span><span>🎥<b>That film with the train</b></span><span>🥧<b>Apple pie</b></span><span>🗼<b>View from the tower</b></span><span>🌱<b>Why moss matters</b></span></div></div>
+          <div class="nd-fb-desk-bar"><button type="button" class="ui-btn primary lg" data-tidy><i class="ic ic-sparkle"></i><span>Tidy it</span></button>
+            <p role="status" data-say>Tidy it, or drag a card yourself and it says where it belongs.</p></div>
+          <div class="nd-fb-drawers" role="group" aria-label="Pull a drawer"><button type="button" data-drawer="recipes">🧑‍🍳 Recipes</button><button type="button" data-drawer="cafes">☕ Cafés</button><button type="button" data-drawer="read">📖 To read</button><button type="button" data-drawer="trips">🧳 Trips</button><button type="button" data-drawer="gifts">🎁 Gifts</button><button type="button" data-drawer="watch">🎬 To watch</button></div>
         </div>
       </div></div></section>
       <section class="lp-section" id="how"><div class="ui-wrap"><div class="lp-head"><div><span class="lpc-overline">Workflow</span><h2>From chaos to “oh, that place!”</h2></div><p>Three moves. The middle one happens by itself.</p></div>

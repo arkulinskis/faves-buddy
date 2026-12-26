@@ -84,6 +84,22 @@
     });
     return tessP;
   }
+  /* The text of a picture, and where each word is on it: {text, words: {w, h, b: [[word, x, y, w, h], ...]}}. */
+  media.read = function (src, onProgress) {
+    var size = new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok([i.naturalWidth, i.naturalHeight]); }; i.onerror = function () { no(Object.assign(new Error('That picture couldn\'t be opened.'), { uiApi: true })); }; i.src = src; });
+    return size.then(function (wh) {
+      return loadTess().then(function (T) {
+        return T.recognize(src, 'eng+fra', { logger: function (m) { if (onProgress && m && m.progress != null) onProgress(m.status, m.progress); } });
+      }).then(function (r) {
+        var d = r && r.data || {}, text = (d.text || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim(), b = [];
+        (d.words || []).forEach(function (w) {
+          var t = (w.text || '').trim(), x = w.bbox;
+          if (x && w.confidence > 35 && /[\wÀ-ÿ]{2,}/.test(t) && b.length < 500) b.push([t.slice(0, 40), x.x0, x.y0, x.x1 - x.x0, x.y1 - x.y0]);
+        });
+        return { text: text, words: { w: wh[0], h: wh[1], b: b } };
+      });
+    });
+  };
   media.ocr = function (dataUrl, onProgress) {
     return loadTess().then(function (T) {
       return T.recognize(dataUrl, 'eng+fra', { logger: function (m) { if (onProgress && m && m.progress != null) onProgress(m.status, m.progress); } });

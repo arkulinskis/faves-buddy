@@ -26,6 +26,11 @@ class Admin(AdminTemplate):
         state.set_control_attr(self.try_box, "aria-label", "Something to sort")
         getattr(self, "_" + self.tab)()
 
+    @handle("lifetime_button", "click")
+    def lifetime_button_click(self, **event_args):
+        from ...Dialogs.LifetimeSales import LifetimeSales
+        alert(LifetimeSales(), buttons=[], role="app-dialog", large=True)
+
     # ---- overview
     def _overview(self):
         d = state.call("admin_overview")

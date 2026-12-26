@@ -6,6 +6,9 @@ from ._anvil_designer import InboxTemplate
 from ... import fb, state
 
 
+STEP = 25
+
+
 class Inbox(InboxTemplate):
     """#inbox: everything new waits here, already sorted with a suggested category, a confidence bar and the reasons.
     Keep it (picking another category teaches the sorter), add to lists, snooze, archive or delete. Links saved in bulk
@@ -19,6 +22,7 @@ class Inbox(InboxTemplate):
         self.items = []
         self.lists = []
         self.focus = 0
+        self.shown = STEP  # cards on the page: a big inbox is drawn a piece at a time
         self.pending = 0
         self.start_pending = 0
         self.alive = True
@@ -53,7 +57,8 @@ class Inbox(InboxTemplate):
             self._ask_ai()
 
     def _draw_items(self):
-        self.items_panel.items = self.items
+        self.items_panel.items = self.items[:self.shown]
+        self.more_row.visible = len(self.items) > self.shown
         self.zero.visible = not self.items
         self.keys.visible = bool(self.items)
         self._set_focus(min(self.focus, max(0, len(self.items) - 1)), quiet=True)
@@ -109,6 +114,11 @@ class Inbox(InboxTemplate):
             return
         if r and self.alive:
             self._replace(r.get("faves") or [])
+
+    @handle("more_button", "click")
+    def more_button_click(self, **event_args):
+        self.shown += STEP
+        self._draw_items()
 
     # ---- focus + keys
     def _set_focus(self, i, quiet=False):
@@ -175,7 +185,7 @@ class Inbox(InboxTemplate):
                 self._remove(id, "Deleted")
         elif action == "snooze":
             from ...Dialogs.Snooze import Snooze
-            if alert(Snooze(fave_id=id), buttons=[], role="app-dialog", dismissible=True):
+            if alert(Snooze(fave_id=id, fave=f), buttons=[], role="app-dialog", dismissible=True):
                 self._remove(id)
         elif action == "lists":
             from ...Dialogs.ListsPicker import ListsPicker

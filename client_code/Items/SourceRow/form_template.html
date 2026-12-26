@@ -1,0 +1,16 @@
+<div class="nd-fb-source-host"><div class="nd-fb-source">
+  <p class="nd-fb-entry" anvil:dom-node="entry"></p>
+  <div class="nd-fb-source-foot small">
+    <span class="nd-fb-missing" anvil:name="miss" anvil:dom-node="miss_text"></span>
+    <span class="muted" anvil:name="gone_mark">The page is gone.</span>
+    <span class="muted" anvil:name="note" anvil:dom-node="note_text"></span>
+    <anvil-component type="Button" name="edit_button" prop:text="Correct" prop:role='["btn", "btn-sm", "btn-ghost", "ic-edit"]'></anvil-component>
+  </div>
+  <div class="nd-fb-source-edit" anvil:name="edit_part">
+    <label class="ui-field"><span>Author</span><anvil-component type="TextBox" name="author_box" prop:placeholder="Ada Lovelace; Alan Turing"></anvil-component></label>
+    <label class="ui-field"><span>Published</span><anvil-component type="TextBox" name="date_box" prop:placeholder="2024-03-15, 2024-03 or 2024"></anvil-component></label>
+    <label class="ui-field"><span>Website</span><anvil-component type="TextBox" name="site_box"></anvil-component></label>
+    <anvil-component type="CheckBox" name="org_box" prop:text="The author is an organisation" prop:role='["small-check"]'></anvil-component>
+    <anvil-component type="Button" name="save_button" prop:text="Save" prop:role='["btn", "btn-sm", "btn-primary"]'></anvil-component>
+  </div>
+</div></div>

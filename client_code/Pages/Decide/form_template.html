@@ -1,0 +1,41 @@
+<anvil-form layout="Faves_Buddy.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap nd-fb-decide">
+      <div class="ui-page-head"><div><anvil-component type="Label" name="title" prop:text="Choose ten" prop:role='["page-title"]'></anvil-component>
+        <p class="muted">Two at a time: tap the one you'd rather keep. The other is archived, not deleted. It ends when ten remain.</p></div></div>
+
+      <div anvil:name="start_part">
+        <anvil-component type="Label" name="start_text" prop:role='["fine-print"]'></anvil-component>
+        <div role="group" aria-label="Which pile?"><anvil-component type="RepeatingPanel" name="piles" prop:item_template="Faves_Buddy.Items.Chip" prop:role='["fb-chips"]'></anvil-component></div>
+      </div>
+
+      <div anvil:name="deck_part">
+        <div class="nd-fb-decide-bar"><anvil-component type="Label" name="left_label" prop:role='["strong"]'></anvil-component><div class="td-bar" aria-hidden="true"><i anvil:dom-node="bar"></i></div></div>
+        <div class="nd-fb-pair">
+          <button type="button" class="nd-fb-pick" anvil:name="pick_a" data-side="0" anvil:on-dom:click="self.pick_click">
+            <anvil-component type="Faves_Buddy.Components.Cover" name="cover_a"></anvil-component>
+            <b anvil:dom-node="t_a"></b><span class="muted small" anvil:dom-node="s_a"></span><span class="nd-fb-why" anvil:dom-node="w_a"></span></button>
+          <button type="button" class="nd-fb-pick" anvil:name="pick_b" data-side="1" anvil:on-dom:click="self.pick_click">
+            <anvil-component type="Faves_Buddy.Components.Cover" name="cover_b"></anvil-component>
+            <b anvil:dom-node="t_b"></b><span class="muted small" anvil:dom-node="s_b"></span><span class="nd-fb-why" anvil:dom-node="w_b"></span></button>
+        </div>
+        <div class="ui-row nd-fb-decide-acts">
+          <anvil-component type="Button" name="both_button" prop:text="Keep both for now" prop:role='["btn"]'></anvil-component>
+          <anvil-component type="Button" name="neither_button" prop:text="Neither" prop:role='["btn"]'></anvil-component>
+          <anvil-component type="Button" name="undo_button" prop:text="Undo" prop:role='["btn", "btn-ghost", "ic-refresh"]'></anvil-component>
+        </div>
+        <p class="ib-keys">Keys: <kbd>←</kbd> <kbd>→</kbd> pick · <kbd>B</kbd> both · <kbd>N</kbd> neither · <kbd>Z</kbd> undo. You can stop any time: what you decided so far is kept.</p>
+      </div>
+
+      <div anvil:name="done_part">
+        <div class="nd-fb-done"><anvil-component type="Label" name="done_title" prop:role='["nd-fb-h2"]'></anvil-component><anvil-component type="Label" name="done_text" prop:role='["fine-print"]'></anvil-component>
+          <div class="ui-row">
+            <anvil-component type="TextBox" name="list_box" prop:role='["grow-box"]'></anvil-component>
+            <anvil-component type="Button" name="list_button" prop:text="Make them a list" prop:role='["btn", "btn-primary", "ic-grid"]'></anvil-component>
+            <anvil-component type="Button" name="back_button" prop:text="Bring the others back" prop:role='["btn", "btn-ghost"]'></anvil-component>
+          </div></div>
+        <anvil-component type="RepeatingPanel" name="ten" prop:item_template="Faves_Buddy.Items.FaveCard" prop:role='["fb-grid"]'></anvil-component>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

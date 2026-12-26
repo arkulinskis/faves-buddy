@@ -1,11 +1,12 @@
+import anvil.server
 from anvil import *
 
 from ._anvil_designer import ShareListTemplate
-from ... import fb, router, state
+from ... import fb, lifetime, router, state
 
 
 class ShareList(ShareListTemplate):
-    """Share a list: a public link (on/off, copy) and people invited by email as viewers or editors."""
+    """Share a list: a public link (on/off, copy), a trip link where friends add things (Trips.trip_set) and people invited by email as viewers or editors."""
 
     def __init__(self, lst, **properties):
         super().__init__(**properties)
@@ -17,6 +18,10 @@ class ShareList(ShareListTemplate):
         state.set_control_attr(self.link_box, "aria-label", "Public link")
         state.set_control_attr(self.link_box, "readonly", "")
         self.members.add_event_handler("x-changed", self._reload)
+        state.set_control_attr(self.trip_link_box, "aria-label", "Link for friends")
+        state.set_control_attr(self.trip_link_box, "readonly", "")
+        self.trip = state.call_quiet("trip_info", lst["id"]) or {}
+        self._draw_trip()
         self._draw()
 
     def _link(self):
@@ -30,6 +35,45 @@ class ShareList(ShareListTemplate):
         ms = self.L.get("members") or []
         self.members.items = [dict(m, _list=self.L["id"]) for m in ms]
         self.no_members.visible = not ms
+
+    def _trip_link(self):
+        return fb.app_url(router.href("trip", self.trip["token"])) if self.trip.get("token") else ""
+
+    def _draw_trip(self):
+        on = bool(self.trip.get("on"))
+        self.trip_box.checked, self.trip_part.visible = on, on
+        self.trip_link_box.text = self._trip_link()
+        self.approve_box.checked = self.trip.get("approve") is not False
+
+    def _set_trip(self, on, approve=None):
+        r = anvil.server.call("trip_set", self.L["id"], on, approve)
+        if r.get("ok"):
+            self.trip = r
+        elif r.get("locked"):
+            state.toast(r["error"], "error")
+            lifetime.offer("More than one open trip link")
+        else:
+            state.toast(r.get("error") or "That didn't work.", "error")
+        self._draw_trip()
+        return bool(r.get("ok"))
+
+    @handle("trip_box", "change")
+    def trip_box_change(self, **event_args):
+        on = bool(self.trip_box.checked)
+        if not on and not confirm("The link stops working at once. What friends added stays on your list.", title="End this link?",
+                                  buttons=[("Cancel", False), ("End the link", True)], role="app-dialog"):
+            self._draw_trip()
+            return
+        if self._set_trip(on) and on:
+            fb.copy(self._trip_link(), "Link copied. Send it to your friends.")
+
+    @handle("approve_box", "change")
+    def approve_box_change(self, **event_args):
+        self._set_trip(True, bool(self.approve_box.checked))
+
+    @handle("trip_copy_button", "click")
+    def trip_copy_button_click(self, **event_args):
+        fb.copy(self._trip_link(), "Link copied")
 
     def _reload(self, **event_args):
         r = state.call("get_list", self.L["id"])

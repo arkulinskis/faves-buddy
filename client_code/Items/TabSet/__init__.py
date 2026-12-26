@@ -19,9 +19,13 @@ class TabSet(TabSetTemplate):
         self.keep_button.visible = bool(s.get("inbox"))
         self.cats.items = [{"key": c[0], "label": fb.cat_label(c[0]), "n": c[1], "sm": True, "flat": True} for c in s.get("cats") or []]
         self.links.items = s.get("faves") or []
+        recent = s.get("recent") or []
+        self.recent_part.visible = bool(recent) and bool(s.get("_open"))
+        self.dom_nodes["recent_h"].textContent = "%s you used last" % ("Ten" if len(recent) >= 10 else "The %d" % len(recent) if len(recent) > 1 else "The one")
+        self.recent.items = [dict(f, _last=f.get("last")) for f in recent]
 
     def _urls(self):
-        return [f["url"] for f in self.item.get("faves") or [] if f.get("url")]
+        return self.item.get("urls") or [f["url"] for f in self.item.get("faves") or [] if f.get("url")]
 
     @handle("name_box", "lost_focus")
     def name_box_lost_focus(self, **event_args):
@@ -43,7 +47,7 @@ class TabSet(TabSetTemplate):
             if window.open(u, "_blank", "noopener"):
                 opened += 1
         if opened < len(urls):
-            state.toast("Your browser blocked some tabs. Allow pop-ups for this site, or use the extension's “Reopen a tab set”.", "error")
+            state.toast("Your browser blocked some tabs. Allow pop-ups for this site, or use “Bring them back” in the extension: it opens them window by window.", "error")
 
     @handle("copy_button", "click")
     def copy_button_click(self, **event_args):

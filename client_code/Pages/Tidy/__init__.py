@@ -548,10 +548,12 @@ class Tidy(TidyTemplate):
         shot = window.FB.media.shrink(file, 1600)
         ex = fb.from_js(window.FB.media.exif(file))
         self._show(e, shot=shot.dataUrl, exif=ex)
-        text = ""
+        read = {}
         if self.shot_ocr_box.checked:
-            text = window.FB.media.ocr(shot.dataUrl, self._ocr_step(e)) or ""
-        found = fb.from_js(window.FB.media.extract(text))
+            read = fb.from_js(window.FB.readPhoto(shot.dataUrl, self._ocr_step(e))) or {}
+        text = read.get("text") or ""
+        found = read.get("found") or {}
+        e["words"] = read.get("words")
         s = anvil.server.call_s("shot_sort", text, e.get("name"), found)
         self._show(e, text=text, found=found, sort=s, title=s.get("title"), pick=None, useUrl=bool(s.get("url")), status="ready")
 
@@ -575,7 +577,7 @@ class Tidy(TidyTemplate):
     def _keep(self, e, later):
         cat = e.get("pick") or (e.get("sort") or {}).get("cat") or "other"
         f = {"photo": None if e.get("drop_id") else e.get("shot"), "drop_id": e.get("drop_id"), "title": e.get("title"),
-             "category": None if later or cat == "other" else cat, "ocr": e.get("text"), "found": e.get("found"),
+             "category": None if later or cat == "other" else cat, "ocr": e.get("text"), "words": e.get("words"), "found": e.get("found"),
              "exif": e.get("exif") or {}, "url": (e.get("sort") or {}).get("url") if e.get("useUrl") else None, "fp": e.get("fp"),
              "source": "share" if e.get("drop_id") else "screenshot"}
         r = state.call_quiet("shot_save", f)

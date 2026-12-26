@@ -11,6 +11,18 @@
     </div>
   </div>
   <div class="ui-card flat sh-block">
+    <div class="ui-row between">
+      <div><b>Friends can add</b><div class="muted small">For a trip or a dinner: a link where friends add places and pages without an account, with their first name.</div></div>
+      <anvil-component type="CheckBox" name="trip_box" prop:text="On"></anvil-component>
+    </div>
+    <div anvil:name="trip_part">
+      <div class="ui-row sh-link"><anvil-component type="TextBox" name="trip_link_box" prop:role='["grow-box"]'></anvil-component>
+        <anvil-component type="Button" name="trip_copy_button" prop:text="Copy" prop:role='["btn", "ic-copy"]'></anvil-component></div>
+      <anvil-component type="CheckBox" name="approve_box" prop:text="I say yes before something joins the list" prop:role='["small-check"]'></anvil-component>
+      <p class="muted small">Switching it off ends this link for good; what friends added stays yours.</p>
+    </div>
+  </div>
+  <div class="ui-card flat sh-block">
     <b>Invite people</b>
     <div class="muted small">They'll see it under “Shared with you” when they sign in with that email. Editors can add their own faves.</div>
     <div class="ui-row sh-invite">

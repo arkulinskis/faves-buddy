@@ -21,6 +21,7 @@ class Fave(FaveTemplate):
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
         self.id = args[0] if args else ""
+        self.q = args[1] if len(args) > 1 else ""  # came from a search: mark those words on the picture
         self.F: dict = {}
         self.mine = False
         self.lists = []
@@ -31,6 +32,9 @@ class Fave(FaveTemplate):
         state.set_control_attr(self.tag_box, "aria-label", "Add a tag")
         state.set_control_attr(self.tag_box, "maxlength", "30")
         state.set_control_attr(self.note_box, "aria-label", "Note")
+        state.set_control_attr(self.reason_box, "aria-label", "Why keep it?")
+        state.set_control_attr(self.reason_box, "maxlength", "200")
+        self.marked_part.visible = False
         state.set_control_attr(self.locate_box, "aria-label", "Search for the place")
         self.picker.add_event_handler("pick", self._cat_picked)
         self.tags_panel.add_event_handler("x-untag", self._untag)
@@ -55,6 +59,14 @@ class Fave(FaveTemplate):
         self.F, self.mine, self.lists = r["fave"], r["mine"], r.get("lists") or []
         router.set_title(self.F.get("title") or "Fave")
         self._draw()
+        if self.q and self.photo_part.visible:
+            self._mark()
+
+    def _mark(self):
+        r = state.call_quiet("photo_hits", self.F["id"], self.q) or {}
+        ok = bool(r.get("hits")) and window.FB.hitCover(self.dom_nodes["marked"], json.dumps(dict(self.F, hits=r["hits"], whole=True)))
+        self.marked_part.visible = bool(ok)
+        self.dom_nodes["marked_text"].textContent = "“%s” is marked where it was read." % self.q
 
     def _facts(self):
         F = self.F
@@ -87,7 +99,6 @@ class Fave(FaveTemplate):
         F, mine = self.F, self.mine
         c = fb.cat(F.get("cat"))
         md = F.get("meta") or {}
-        self._draw_link(md.get("link") if mine else None)
         inbox = F.get("status") == "inbox"
         state.set_attr(self.back, "href", "#inbox" if inbox else "#home")
         self.dom_nodes["back_text"].textContent = "Inbox" if inbox else "Your faves"
@@ -113,6 +124,7 @@ class Fave(FaveTemplate):
         if F.get("url"):
             state.set_attr(self.open_link, "href", F["url"])
             self.dom_nodes["open_text"].textContent = "Open " + (F.get("domain") or "link")
+        self._draw_link(md.get("link"))
         self.dir_link.visible = place
         self.osm_link.visible = place and not F.get("url")
         if place:
@@ -148,6 +160,9 @@ class Fave(FaveTemplate):
             self.lists_panel.items = [{"key": l["id"], "label": "%s %s" % (l.get("emoji") or "⭐", l["name"]), "sm": True} for l in mine_lists]
             self.lists_button.text = "Change" if mine_lists else "Add to a list"
             self.note_box.text = F.get("note") or ""
+            self.reason_box.text = F.get("reason") or ""
+            self.back_part.visible = bool(F.get("back"))
+            self.dom_nodes["back_when"].textContent = "Home offers this on a Sunday." if F.get("back") == "sunday" else "Comes first in What's near me?"
             self.keep_part.visible = inbox
             self.keep_button.text = "Keep as " + c["name"]
         else:
@@ -184,7 +199,7 @@ class Fave(FaveTemplate):
     def _draw_photo(self):
         F, md = self.F, self.F.get("meta") or {}
         self.ocr_part.visible, self.ocr_none.visible = bool(md.get("ocr")), not md.get("ocr")
-        self.ocr_text.text = md.get("ocr") or ""
+        self.ocr_text.text = "No text found in it." if md.get("ocr") == "—" else md.get("ocr") or ""
         from ...Components.Found import count
         self.found_part.visible = count(md.get("found")) > 0
         self.found.found = md.get("found") or {}
@@ -240,6 +255,21 @@ class Fave(FaveTemplate):
         if n != (self.F.get("note") or ""):
             if self._save({"note": n}, False):
                 state.toast("Note saved", "ok")
+
+    @handle("reason_box", "lost_focus")
+    def reason_box_lost_focus(self, **event_args):
+        n = (self.reason_box.text or "").strip()
+        if n != (self.F.get("reason") or ""):
+            if self._save({"reason": n}, False):
+                state.toast("Saved", "ok")
+
+    @handle("reason_box", "pressed_enter")
+    def reason_box_pressed_enter(self, **event_args):
+        self.reason_box_lost_focus()
+
+    @handle("back_stop_button", "click")
+    def back_stop_button_click(self, **event_args):
+        self._save({"back": ""})
 
     def stage_click(self, event):
         v = event.currentTarget.getAttribute("data-stage")
@@ -303,26 +333,61 @@ class Fave(FaveTemplate):
     @handle("snooze_button", "click")
     def snooze_button_click(self, **event_args):
         from ...Dialogs.Snooze import Snooze
-        if alert(Snooze(fave_id=self.F["id"]), buttons=[], role="app-dialog", dismissible=True):
+        if alert(Snooze(fave_id=self.F["id"], fave=self.F), buttons=[], role="app-dialog", dismissible=True):
             self._load()
 
     def _draw_link(self, ln):
-        """Link health banner: the page is gone (Saved copy on the Wayback Machine) or moved (Use new address)."""
-        st = (ln or {}).get("state")
-        self.link_part.visible = st in ("gone", "moved")
-        if st not in ("gone", "moved"):
+        """Link health banner. Gone: the Internet Archive's copy, only when it really has one; moved: the new address;
+        archived: this fave opens the copy now."""
+        F = self.F
+        st = F.get("link_state") if self.mine else ""
+        gone, moved, arch = st == "gone", st == "moved", st == "archived"
+        self.link_part.visible = gone or moved or arch
+        if not self.link_part.visible:
             return
-        gone = st == "gone"
+        ln = ln or {}
+        copy, looked = F.get("archive_url"), ((F.get("meta") or {}).get("archive") or {}).get("looked")
         self.link_part.classes["gone"] = gone
-        self.dom_nodes["link_title"].textContent = "This page seems to be gone" if gone else "This page moved"
-        self.dom_nodes["link_text"].textContent = (
-            "The website answered “not found” when it was checked %s. The Wayback Machine may have a saved copy." % state.ago(ln.get("checked"))
-            if gone else "It now opens " + fb.short_url(ln.get("moved_to") or "") + ".")
-        self.link_copy.visible = gone and bool(self.F.get("url"))
-        if self.F.get("url"):
-            state.set_attr(self.link_copy, "href", "https://web.archive.org/web/" + self.F["url"])
-        self.link_use_button.visible = not gone
-        self.link_works_button.text = "It works" if gone else "Keep the old one"
+        self.dom_nodes["link_title"].textContent = ("This page is gone" if gone else "This page moved") if not arch else "You read this from the Internet Archive"
+        if gone:
+            text = "It couldn't be found when it was checked %s." % state.ago(ln.get("checked"))
+            text += " The Internet Archive has a copy from %s." % state.month_year(F.get("archive_at")) if copy else (
+                " The Internet Archive has no copy of it." if looked else "")
+        elif moved:
+            text = "It now opens " + fb.short_url(ln.get("moved_to") or "") + "."
+        else:
+            text = "The original page is gone. The copy is from %s." % state.month_year(F.get("archive_at"))
+        self.dom_nodes["link_text"].textContent = text
+        self.link_copy.visible = gone and bool(copy)
+        if copy:
+            state.set_attr(self.link_copy, "href", copy)
+        if arch and copy:
+            state.set_attr(self.open_link, "href", copy)
+            self.dom_nodes["open_text"].textContent = "Open the copy"
+        self.link_archive_button.visible = gone and bool(copy)
+        self.link_look_button.visible = gone and not copy
+        self.link_use_button.visible = moved
+        self.link_works_button.text = "It works" if gone else "Keep the old one" if moved else "Use the original again"
+
+    def _link_fix(self, how, button):
+        button.enabled = False
+        try:
+            r = state.call("link_fix", self.F["id"], how)
+        finally:
+            button.enabled = True
+        if r is not None:
+            self._load()
+        return r
+
+    @handle("link_archive_button", "click")
+    def link_archive_button_click(self, **event_args):
+        if self._link_fix("use_archive", self.link_archive_button) is not None:
+            state.toast("This fave opens the copy from now on", "ok")
+
+    @handle("link_look_button", "click")
+    def link_look_button_click(self, **event_args):
+        if self._link_fix("look", self.link_look_button) is not None and not self.F.get("archive_url"):
+            state.toast("The Internet Archive has no copy of this page.")
 
     @handle("link_use_button", "click")
     def link_use_button_click(self, **event_args):
@@ -333,7 +398,7 @@ class Fave(FaveTemplate):
     @handle("link_works_button", "click")
     def link_works_button_click(self, **event_args):
         if state.call("link_fix", self.F["id"], "works") is not None:
-            self.link_part.visible = False
+            self._load()
 
     @handle("delete_button", "click")
     def delete_button_click(self, **event_args):
@@ -378,9 +443,8 @@ class Fave(FaveTemplate):
         self.ocr_status.text = "Loading the text reader (first time: about 10 MB)…"
         self.ocr_button.enabled = False
         try:
-            text = window.FB.media.ocr(self.F["image"], anvil.js.report_exceptions(self._ocr_step))
-            found = fb.from_js(window.FB.media.extract(text))
-            r = state.call("save_photo_ocr", self.F["id"], text, found)
+            read = fb.from_js(window.FB.readPhoto(self.F["image"], anvil.js.report_exceptions(self._ocr_step)))
+            r = state.call("save_photo_ocr", self.F["id"], read["text"], read["found"], None, None, read["words"])
         finally:
             self.ocr_button.enabled = True
             self.ocr_progress.visible = False

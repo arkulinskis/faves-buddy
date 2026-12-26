@@ -6,13 +6,14 @@ from ... import fb, router, state
 
 class InboxItem(InboxItemTemplate):
     """One thing waiting in the inbox: its suggested category with a confidence bar and the reasons, an AI suggestion
-    when there is one, and Keep / Change / lists / snooze / archive / delete. Raises x-act(id, action, cat, button) on
+    when there is one, the reason it was saved, Keep / Change, and the rest behind More. Raises x-act(id, action, cat, button) on
     the RepeatingPanel (actions: keep, archive, snooze, delete, lists, ai)."""
 
     def __init__(self, **properties):
         super().__init__(**properties)
         self.picker.add_event_handler("pick", self._picked)
-        self.picker_part.visible = False
+        self.picker_part.visible = self.more_part.visible = False
+        state.set_control_attr(self.more_button, "aria-expanded", "false")
         self.draw()
 
     def draw(self):
@@ -34,6 +35,8 @@ class InboxItem(InboxItemTemplate):
         self.tabset_part.visible = bool(f.get("tabset_name"))
         self.dom_nodes["tabset"].textContent = f.get("tabset_name") or ""
         self.dom_nodes["saves"].textContent = (" · saved %d×" % f["saves"]) if (f.get("saves") or 1) > 1 else ""
+        self.why.visible = bool(f.get("reason"))
+        self.dom_nodes["why_text"].textContent = f.get("reason") or ""
         enriched = bool(f.get("enriched"))
         self.sorted_part.visible, self.reading_part.visible = enriched, not enriched
         conf = int(round((f.get("conf") or 0) * 100))
@@ -77,6 +80,11 @@ class InboxItem(InboxItemTemplate):
     @handle("change_button", "click")
     def change_button_click(self, **event_args):
         self.picker_part.visible = not self.picker_part.visible
+
+    @handle("more_button", "click")
+    def more_button_click(self, **event_args):
+        self.more_part.visible = not self.more_part.visible
+        state.set_control_attr(self.more_button, "aria-expanded", "true" if self.more_part.visible else "false")
 
     def _picked(self, cat, **event_args):
         self._act("keep", cat=cat)

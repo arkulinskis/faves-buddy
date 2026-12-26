@@ -40,7 +40,7 @@ class Add(AddTemplate):
         for panel in (self.p_lists, self.n_lists):
             panel.add_event_handler("x-chip", self._list_pick)
         for box, label in ((self.url_box, "Link to save"), (self.place_box, "Place to search for"), (self.n_title, "Title"),
-                           (self.n_note, "Details"), (self.p_note, "Note")):
+                           (self.n_note, "Details"), (self.p_note, "Note"), (self.p_reason, "Why keep it?"), (self.n_reason, "Why keep it?")):
             state.set_control_attr(box, "aria-label", label)
         state.set_attr(self.bookmarklet, "href", "javascript:(function(){window.open('%s'+encodeURIComponent(location.href),'_blank');})();"
                        % fb.app_url("#add/link/"))
@@ -128,7 +128,7 @@ class Add(AddTemplate):
             self.p_why.text = "Not sure: pick a category"
             self.p_reasons.items = []
         self.p_picker.selected = self.cat or ""
-        self.p_note.text = ""
+        self.p_note.text = self.p_reason.text = ""
         self._draw_lists()
         self.preview.visible = True
 
@@ -139,8 +139,8 @@ class Add(AddTemplate):
         d = self.preview_data
         p = d["page"]
         meta_keys = ("description", "image", "site_name", "og_type", "schema", "lang", "read_min", "startDate", "endDate",
-                     "priceRange", "servesCuisine", "recipeYield", "totalTime", "entity")
-        f = {"url": d["url"], "title": p.get("title") or "", "note": self.p_note.text or "", "enriched": bool(p.get("title")),
+                     "priceRange", "servesCuisine", "recipeYield", "totalTime", "entity", "author", "author_org", "published")
+        f = {"url": d["url"], "title": p.get("title") or "", "note": self.p_note.text or "", "reason": self.p_reason.text or "", "enriched": bool(p.get("title")),
              "meta": {k: p.get(k) for k in meta_keys}, "lat": p.get("lat"), "lng": p.get("lng"), "address": p.get("address"),
              "osm": p.get("osm") or {}, "kind": "place" if p.get("kind") == "place" else None,
              "list_id": self.chosen[0] if self.chosen else None, "event_at": p.get("startDate")}
@@ -277,8 +277,8 @@ class Add(AddTemplate):
             fave = anvil.server.call_s("save_photo_ocr", fave["id"], None, None, None, ex)["fave"]
         if self.ocr_box.checked:
             self._show(row, status="Reading the text…", pct=20)
-            text = window.FB.media.ocr(shot.dataUrl, self._progress(row, 20, 60))
-            fave = anvil.server.call_s("save_photo_ocr", fave["id"], text, fb.from_js(window.FB.media.extract(text)))["fave"]
+            read = fb.from_js(window.FB.readPhoto(shot.dataUrl, self._progress(row, 20, 60)))
+            fave = anvil.server.call_s("save_photo_ocr", fave["id"], read["text"], read["found"], None, None, read["words"])["fave"]
         if self.ai_box.visible and self.ai_box.checked:
             self._show(row, status="Asking the AI…", pct=85)
             try:
@@ -309,7 +309,7 @@ class Add(AddTemplate):
             return
         self.note_button.enabled = False
         try:
-            r = state.call("save_fave", {"title": title, "note": self.n_note.text or "", "kind": self.kind,
+            r = state.call("save_fave", {"title": title, "note": self.n_note.text or "", "reason": self.n_reason.text or "", "kind": self.kind,
                                          "list_id": self.chosen[0] if self.chosen else None})
         finally:
             self.note_button.enabled = True

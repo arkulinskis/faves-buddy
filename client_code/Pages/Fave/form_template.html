@@ -25,7 +25,9 @@
             <i class="ic ic-link"></i>
             <div class="grow"><b anvil:dom-node="link_title"></b><div class="small" anvil:dom-node="link_text"></div></div>
             <div class="ui-row fv-link-acts">
-              <a class="ui-btn sm" anvil:name="link_copy" target="_blank" rel="noopener"><i class="ic ic-external"></i>Saved copy</a>
+              <a class="ui-btn sm" anvil:name="link_copy" target="_blank" rel="noopener"><i class="ic ic-external"></i>See the copy</a>
+              <anvil-component type="Button" name="link_archive_button" prop:text="Use the copy from now on" prop:role='["btn", "btn-primary", "btn-sm", "ic-check"]'></anvil-component>
+              <anvil-component type="Button" name="link_look_button" prop:text="Look for a copy" prop:role='["btn", "btn-sm", "ic-search"]'></anvil-component>
               <anvil-component type="Button" name="link_use_button" prop:text="Use new address" prop:role='["btn", "btn-primary", "btn-sm", "ic-check"]'></anvil-component>
               <anvil-component type="Button" name="link_works_button" prop:text="It works" prop:role='["btn", "btn-ghost", "btn-sm"]'></anvil-component>
             </div>
@@ -67,9 +69,12 @@
                 <anvil-component type="Button" name="lists_button" prop:text="Add to a list" prop:role='["btn", "btn-sm", "ic-plus"]'></anvil-component>
               </div>
             </div>
+            <div class="fv-sec"><span class="lbl">Why keep it?</span><anvil-component type="TextBox" name="reason_box" prop:placeholder="One line for later you, optional"></anvil-component></div>
             <div class="fv-sec"><span class="lbl">Note</span>
-              <anvil-component type="TextArea" name="note_box" prop:placeholder="Why you saved it, who told you, what to order…" prop:height="110"></anvil-component>
+              <anvil-component type="TextArea" name="note_box" prop:placeholder="Who told you, what to order…" prop:height="110"></anvil-component>
             </div>
+            <div class="fv-sec nd-fb-back" anvil:name="back_part"><i class="ic ic-snooze"></i><span anvil:dom-node="back_when"></span>
+              <anvil-component type="Button" name="back_stop_button" prop:text="Stop that" prop:role='["btn", "btn-sm", "btn-ghost"]'></anvil-component></div>
             <div class="fv-sec" anvil:name="keep_part"><anvil-component type="Button" name="keep_button" prop:role='["btn", "btn-primary", "ic-check"]'></anvil-component></div>
           </div>
 
@@ -99,6 +104,7 @@
 
       <div anvil:name="photo_part">
         <div class="fb-section"><h2>In the picture</h2></div>
+        <figure class="nd-fb-marked" anvil:name="marked_part"><div anvil:dom-node="marked"></div><figcaption class="muted small" anvil:dom-node="marked_text"></figcaption></figure>
         <div class="fb-panel ui-stack">
           <div anvil:name="ocr_part"><b>Text read from it</b><anvil-component type="Label" name="ocr_text" prop:role='["fv-ocr"]'></anvil-component></div>
           <p class="muted" anvil:name="ocr_none">The text in this picture hasn't been read yet.</p>
