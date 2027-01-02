@@ -39,7 +39,7 @@ class Shell(ShellTemplate):
         self.nav.visible = bool(me)
         self.ext_link.visible = bool(me)
         self.menu.visible = False
-        state.set_attr(self.brand, "href", "#home" if me else "#landing")
+        state.set_attr(self.brand, "href", "#landing")  # signed in too: the icon always opens the landing page
         for p, el in (("home", self.tab_home), ("inbox", self.tab_inbox), ("add", self.tab_add), ("map", self.tab_map),
                       ("discover", self.tab_discover)):
             el.classes["on"] = p == page
